@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تأكيد اكتمال الخدمة | Service Confirmation</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Tajawal & Lalezar for bold distinctive Arabic display + Inter for English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: "#F7F1E5",
+            borderWarm: "#9B8F7E",
+            borderLight: "#A69D90",
+            mintBadge: "#E2ECE9",
+            tealIcon: "#1D4D44",
+            charcoal: "#1E1E1E",
+            mutedBrown: "#736E66",
+            amberBtn: "#F2A827",
+            amberBtnHover: "#E3991B",
+          },
+          fontFamily: {
+            arabicBody: ["Tajawal", "sans-serif"],
+            arabicDisplay: ["Lalezar", "Tajawal", "sans-serif"],
+            english: ["Inter", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth transitions and custom scrollbar hiding for mobile frame */
+    body {
+      background-color: #ebe4d6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-container {
+      background-color: #f7f1e5;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Typography adaptation by language */
+    html[dir="rtl"] body {
+      font-family: "Tajawal", sans-serif;
+    }
+    html[dir="ltr"] body {
+      font-family: "Inter", sans-serif;
+    }
+
+    html[dir="rtl"] .headline-text {
+      font-family: "Lalezar", "Tajawal", sans-serif;
+      letter-spacing: 0.01em;
+    }
+    html[dir="ltr"] .headline-text {
+      font-family: "Inter", sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* Subtle animations for drawers & screens */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      70% {
+        transform: scale(1.06);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-pop {
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+
+<link rel="manifest" href="../manifest.json" />
+<meta name="theme-color" content="#0f766e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="بيتنا" />
+<link rel="apple-touch-icon" href="../icon-192.png" />
+
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4">
+  <!-- Responsive Mobile Viewport Container -->
+  <div
+    id="app"
+    class="app-container relative w-full max-w-[430px] min-h-screen sm:min-h-[820px] sm:h-[820px] sm:rounded-[36px] sm:shadow-[0_20px_50px_rgba(30,30,30,0.12)] sm:border sm:border-[#E4DCCA] flex flex-col justify-between overflow-hidden px-6 pt-8 pb-9 select-none"
+  >
+    <!-- Toast Notification Banner -->
+    <div
+      id="toast"
+      class="pointer-events-none fixed sm:absolute top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-300 transform -translate-y-2"
+    >
+      <div
+        class="bg-[#1E1E1E] text-[#F7F1E5] text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap"
+      >
+        <span class="w-2 h-2 rounded-full bg-[#F2A827]"></span>
+        <span id="toastText">تم الرجوع إلى الشاشة الرئيسية</span>
+      </div>
+    </div>
+
+    <!-- TOP HEADER BAR -->
+    <!-- In RTL: First child is on the right (Back button), Second child is on the left (Language pill) -->
+    <!-- In LTR: First child is on the left (Back button), Second child is on the right (Language pill) -->
+    <header class="w-full flex items-center justify-between pt-1 z-10">
+      <!-- Circular Back Button (44px x 44px) -->
+      <button
+        id="backBtn"
+        type="button"
+        aria-label="Back"
+        class="w-[44px] h-[44px] rounded-full border border-[#9B8F7E] bg-transparent hover:bg-[#EFE7D6] active:scale-95 transition-all flex items-center justify-center text-[#1E1E1E] cursor-pointer"
+      >
+        <!-- Chevron icon rotates automatically via dir="rtl" / dir="ltr" -->
+        <svg
+          id="backChevron"
+          class="w-5 h-5 transition-transform duration-200"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <!-- Right-pointing chevron (>) for RTL back -->
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+
+      <!-- Pill-shaped Language Toggle Button -->
+      <button
+        id="langBtn"
+        type="button"
+        class="h-[40px] px-5 rounded-full border border-[#9B8F7E] bg-transparent hover:bg-[#EFE7D6] active:scale-95 transition-all text-[14px] font-bold text-[#1E1E1E] tracking-wide flex items-center justify-center cursor-pointer"
+      >
+        English
+      </button>
+    </header>
+
+    <!-- MAIN VIEW: DEFAULT CONFIRMATION PROMPT -->
+    <main
+      id="mainScreen"
+      class="flex-1 flex flex-col justify-between transition-opacity duration-300"
+    >
+      <!-- Center Content Area (Positioned neatly in upper-middle) -->
+      <div class="flex-1 flex flex-col items-center justify-center text-center px-2 -mt-6 animate-fade-in">
+        <!-- Soft Mint/Sage Green Circular Icon Badge (~76px diameter) -->
+        <div
+          class="w-[76px] h-[76px] rounded-full bg-[#E2ECE9] flex items-center justify-center mb-6 shadow-[0_2px_10px_rgba(29,77,68,0.05)]"
+        >
+          <!-- Minimalist Dark Teal/Forest Green Shield Outline Icon -->
+          <svg
+            class="w-[34px] h-[34px] text-[#1D4D44]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+
+        <!-- Distinctive Bold Display Heading -->
+        <h1
+          id="mainHeading"
+          class="headline-text text-[28px] sm:text-[31px] leading-[1.28] text-[#1E1E1E] mb-3.5"
+        >
+          هل اكتملت الخدمة بنجاح؟
+        </h1>
+
+        <!-- Explanatory Paragraph -->
+        <p
+          id="mainDesc"
+          class="text-[14.5px] sm:text-[15px] leading-[1.7] text-[#736E66] max-w-[330px] font-medium"
+        >
+          تأكيدك يبدأ فترة الضمان إن وُجد، ثم تُحوَّل مستحقات المزود. وإن لم يكن للخدمة ضمان فتُحوَّل بعد التأكيد.
+        </p>
+      </div>
+
+      <!-- Bottom Action Buttons -->
+      <div class="w-full flex flex-col gap-[12px] pt-4">
+        <!-- Primary Golden-Amber Button -->
+        <button
+          id="confirmBtn"
+          type="button"
+          class="w-full h-[54px] rounded-[14px] bg-[#F2A827] hover:bg-[#E3991B] active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 text-[#1E1E1E] font-bold text-[16px] shadow-[0_4px_14px_rgba(242,168,39,0.22)] cursor-pointer"
+        >
+          <!-- Checkmark Icon -->
+          <svg
+            class="w-[19px] h-[19px] text-[#1E1E1E] shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span id="confirmBtnText">نعم، لا توجد مشاكل</span>
+        </button>
+
+        <!-- Secondary Crisp White Button -->
+        <button
+          id="issueBtn"
+          type="button"
+          class="w-full h-[54px] rounded-[14px] bg-[#FFFFFF] hover:bg-[#FAF7F2] active:scale-[0.99] transition-all border border-[#A69D90] flex items-center justify-center text-[#1E1E1E] font-bold text-[16px] cursor-pointer"
+        >
+          <span id="issueBtnText">لدي مشكلة</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- CELEBRATORY SUCCESS SCREEN (Shown after confirming completion) -->
+    <section
+      id="successScreen"
+      class="hidden flex-1 flex-col justify-between animate-fade-in"
+    >
+      <div class="flex-1 flex flex-col items-center justify-center text-center px-2 -mt-4">
+        <!-- Animated Shield Check Badge -->
+        <div
+          class="w-[84px] h-[84px] rounded-full bg-[#E2ECE9] flex items-center justify-center mb-5 animate-pop relative"
+        >
+          <svg
+            class="w-[38px] h-[38px] text-[#1D4D44]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+        </div>
+
+        <h2
+          id="successTitle"
+          class="headline-text text-[27px] sm:text-[29px] leading-[1.28] text-[#1E1E1E] mb-2"
+        >
+          تم تأكيد اكتمال الخدمة!
+        </h2>
+        <p
+          id="successSubtitle"
+          class="text-[14px] leading-[1.65] text-[#736E66] max-w-[320px] mb-6"
+        >
+          شكراً لتأكيدك. تم تفعيل حماية الضمان وجدولة تحويل المستحقات لمزود الخدمة.
+        </p>
+
+        <!-- Status Summary Card -->
+        <div
+          class="w-full bg-white/85 backdrop-blur-sm border border-[#E2D9C8] rounded-[18px] p-4 mb-6 text-start space-y-3 shadow-xs"
+        >
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span id="warrantyLabel" class="text-[#736E66] font-medium">حالة الضمان</span>
+            <span
+              id="warrantyBadge"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E2ECE9] text-[#1D4D44] font-bold text-xs"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-[#1D4D44]"></span>
+              <span id="warrantyStatusText">مُفعّل (30 يوماً)</span>
+            </span>
+          </div>
+          <div class="h-px bg-[#EFE8DA] w-full"></div>
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span id="payoutLabel" class="text-[#736E66] font-medium">مستحقات المزود</span>
+            <span id="payoutStatusText" class="text-[#1E1E1E] font-bold">
+              تم التحويل بنجاح ✓
+            </span>
+          </div>
+        </div>
+
+        <!-- Provider Star Rating Interactive Card -->
+        <div
+          class="w-full bg-[#EFE7D6]/70 border border-[#DFD5C3] rounded-[18px] p-4 text-center"
+        >
+          <p id="ratePrompt" class="text-sm font-bold text-[#1E1E1E] mb-2.5">
+            كيف كانت تجربتك مع مزود الخدمة؟
+          </p>
+          <div id="starContainer" class="flex items-center justify-center gap-2 mb-1.5" dir="ltr">
+            <!-- 5 Interactive Stars -->
+            <button type="button" data-star="1" class="star-btn p-1.5 rounded-lg hover:scale-110 transition-transform text-[#C7BEB0] cursor-pointer">
+              <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" data-star="2" class="star-btn p-1.5 rounded-lg hover:scale-110 transition-transform text-[#C7BEB0] cursor-pointer">
+              <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" data-star="3" class="star-btn p-1.5 rounded-lg hover:scale-110 transition-transform text-[#C7BEB0] cursor-pointer">
+              <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" data-star="4" class="star-btn p-1.5 rounded-lg hover:scale-110 transition-transform text-[#C7BEB0] cursor-pointer">
+              <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" data-star="5" class="star-btn p-1.5 rounded-lg hover:scale-110 transition-transform text-[#C7BEB0] cursor-pointer">
+              <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+          </div>
+          <p id="ratingFeedback" class="text-xs text-[#736E66] min-h-[18px]">
+            اضغط على النجوم للتقييم
+          </p>
+        </div>
+      </div>
+
+      <!-- Reset / Back to Screen Button -->
+      <div class="pt-4">
+        <button
+          id="resetFromSuccessBtn"
+          type="button"
+          class="w-full h-[54px] rounded-[14px] bg-[#1E1E1E] hover:bg-[#333333] active:scale-[0.99] transition-all text-[#F7F1E5] font-bold text-[15px] cursor-pointer"
+        >
+          <span id="resetSuccessText">العودة إلى الشاشة السابقة</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ISSUE REPORT BOTTOM SHEET / MODAL OVERLAY -->
+    <div
+      id="issueModalOverlay"
+      class="hidden fixed sm:absolute inset-0 z-40 bg-[#1E1E1E]/45 backdrop-blur-[2px] flex flex-col justify-end transition-opacity"
+    >
+      <!-- Bottom Sheet Card -->
+      <div
+        id="issueSheet"
+        class="w-full bg-[#F7F1E5] rounded-t-[28px] p-6 pb-8 shadow-2xl border-t border-[#DFD5C3] animate-slide-up max-h-[88%] overflow-y-auto"
+      >
+        <!-- Drag Handle & Close Row -->
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-8"></div>
+          <div class="w-11 h-1.5 rounded-full bg-[#CFC5B4]"></div>
+          <button
+            id="closeSheetBtn"
+            type="button"
+            aria-label="Close"
+            class="w-8 h-8 rounded-full border border-[#9B8F7E] flex items-center justify-center text-[#1E1E1E] hover:bg-[#EFE7D6] cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Form View inside Bottom Sheet -->
+        <div id="issueFormView">
+          <h3 id="sheetTitle" class="headline-text text-[23px] text-[#1E1E1E] mb-1">
+            الإبلاغ عن مشكلة في الخدمة
+          </h3>
+          <p id="sheetSubtitle" class="text-xs sm:text-sm text-[#736E66] mb-4">
+            سيتم تعليق تحويل المستحقات مؤقتاً حتى يقوم فريقنا بمراجعة طلبك.
+          </p>
+
+          <!-- Issue Categories -->
+          <label id="categoryLabel" class="block text-xs font-bold text-[#1E1E1E] mb-2">
+            نوع المشكلة
+          </label>
+          <div id="categoryGrid" class="grid grid-cols-2 gap-2.5 mb-4">
+            <button
+              type="button"
+              data-cat="quality"
+              class="cat-chip selected-chip text-start px-3.5 py-3 rounded-[12px] border border-[#1E1E1E] bg-[#1E1E1E] text-[#F7F1E5] text-xs sm:text-sm font-bold transition-all cursor-pointer"
+            >
+              <span class="cat-text">جودة الخدمة</span>
+            </button>
+            <button
+              type="button"
+              data-cat="delay"
+              class="cat-chip text-start px-3.5 py-3 rounded-[12px] border border-[#A69D90] bg-white text-[#1E1E1E] text-xs sm:text-sm font-medium hover:bg-[#FAF7F2] transition-all cursor-pointer"
+            >
+              <span class="cat-text">تأخير في الموعد</span>
+            </button>
+            <button
+              type="button"
+              data-cat="payment"
+              class="cat-chip text-start px-3.5 py-3 rounded-[12px] border border-[#A69D90] bg-white text-[#1E1E1E] text-xs sm:text-sm font-medium hover:bg-[#FAF7F2] transition-all cursor-pointer"
+            >
+              <span class="cat-text">مشكلة في الدفع</span>
+            </button>
+            <button
+              type="button"
+              data-cat="other"
+              class="cat-chip text-start px-3.5 py-3 rounded-[12px] border border-[#A69D90] bg-white text-[#1E1E1E] text-xs sm:text-sm font-medium hover:bg-[#FAF7F2] transition-all cursor-pointer"
+            >
+              <span class="cat-text">سبب آخر</span>
+            </button>
+          </div>
+
+          <!-- Issue Details Textarea -->
+          <label for="issueDetails" id="detailsLabel" class="block text-xs font-bold text-[#1E1E1E] mb-2">
+            تفاصيل إضافية
+          </label>
+          <textarea
+            id="issueDetails"
+            rows="3"
+            placeholder="اشرح لنا ما حدث لنتمكن من مساعدتك بسرعة..."
+            class="w-full rounded-[14px] border border-[#A69D90] bg-white p-3.5 text-sm text-[#1E1E1E] placeholder-[#9B8F7E] focus:outline-none focus:border-[#1E1E1E] transition-colors resize-none mb-2"
+          ></textarea>
+          <p id="issueError" class="hidden text-xs text-red-600 font-medium mb-3">
+            يرجى كتابة وصف مختصر للمشكلة قبل الإرسال.
+          </p>
+
+          <!-- Submit Ticket Button -->
+          <button
+            id="submitIssueBtn"
+            type="button"
+            class="w-full h-[52px] mt-2 rounded-[14px] bg-[#F2A827] hover:bg-[#E3991B] active:scale-[0.99] transition-all text-[#1E1E1E] font-bold text-[15px] shadow-[0_4px_14px_rgba(242,168,39,0.22)] cursor-pointer"
+          >
+            <span id="submitIssueText">إرسال البلاغ وتعليق التحويل</span>
+          </button>
+        </div>
+
+        <!-- Submitted Ticket Confirmation View -->
+        <div id="issueSubmittedView" class="hidden text-center py-4 animate-fade-in">
+          <div
+            class="w-16 h-16 rounded-full bg-[#E2ECE9] text-[#1D4D44] flex items-center justify-center mx-auto mb-4 animate-pop"
+          >
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <h4 id="ticketSuccessTitle" class="headline-text text-[23px] text-[#1E1E1E] mb-2">
+            تم استلام بلاغك بنجاح
+          </h4>
+          <p id="ticketSuccessDesc" class="text-sm text-[#736E66] leading-relaxed mb-5 max-w-[310px] mx-auto">
+            تم إيقاف تحويل المستحقات مؤقتاً. سيتواصل معك فريق الدعم خلال ساعتين.
+          </p>
+          <div class="inline-block px-4 py-2 rounded-xl bg-white border border-[#DFD5C3] text-xs font-bold text-[#1E1E1E] mb-6">
+            <span id="ticketIdLabel">رقم التذكرة:</span> <span dir="ltr">#SRV-8492</span>
+          </div>
+          <button
+            id="returnFromIssueBtn"
+            type="button"
+            class="w-full h-[52px] rounded-[14px] bg-[#1E1E1E] hover:bg-[#333333] text-[#F7F1E5] font-bold text-[15px] cursor-pointer"
+          >
+            <span id="returnFromIssueText">العودة إلى الشاشة الرئيسية</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Bilingual State -->
+  <script>
+    (function () {
+      // Bilingual dictionary matching the exact screenshot copy + interactive flows
+      const translations = {
+        ar: {
+          dir: "rtl",
+          langToggle: "English",
+          mainHeading: "هل اكتملت الخدمة بنجاح؟",
+          mainDesc:
+            "تأكيدك يبدأ فترة الضمان إن وُجد، ثم تُحوَّل مستحقات المزود. وإن لم يكن للخدمة ضمان فتُحوَّل بعد التأكيد.",
+          confirmBtnText: "نعم، لا توجد مشاكل",
+          issueBtnText: "لدي مشكلة",
+          toastBackDefault: "أنت بالفعل في شاشة تأكيد الخدمة",
+          toastBackReset: "تمت العودة إلى شاشة التأكيد",
+          // Success Screen
+          successTitle: "تم تأكيد اكتمال الخدمة!",
+          successSubtitle:
+            "شكراً لتأكيدك. تم تفعيل حماية الضمان وجدولة تحويل المستحقات لمزود الخدمة.",
+          warrantyLabel: "حالة الضمان",
+          warrantyStatusText: "مُفعّل (30 يوماً)",
+          payoutLabel: "مستحقات المزود",
+          payoutStatusText: "تم التحويل بنجاح ✓",
+          ratePrompt: "كيف كانت تجربتك مع مزود الخدمة؟",
+          ratingDefault: "اضغط على النجوم للتقييم",
+          ratingLabels: [
+            "سيئة جداً",
+            "تحتاج إلى تحسين",
+            "جيدة",
+            "ممتازة جداً",
+            "خدمة استثنائية!",
+          ],
+          resetSuccessText: "العودة إلى الشاشة السابقة",
+          // Issue Sheet
+          sheetTitle: "الإبلاغ عن مشكلة في الخدمة",
+          sheetSubtitle:
+            "سيتم تعليق تحويل المستحقات مؤقتاً حتى يقوم فريقنا بمراجعة طلبك.",
+          categoryLabel: "نوع المشكلة",
+          categories: {
+            quality: "جودة الخدمة",
+            delay: "تأخير في الموعد",
+            payment: "مشكلة في الدفع",
+            other: "سبب آخر",
+          },
+          detailsLabel: "تفاصيل إضافية",
+          detailsPlaceholder: "اشرح لنا ما حدث لنتمكن من مساعدتك بسرعة...",
+          issueError: "يرجى كتابة وصف مختصر للمشكلة قبل الإرسال.",
+          submitIssueText: "إرسال البلاغ وتعليق التحويل",
+          ticketSuccessTitle: "تم استلام بلاغك بنجاح",
+          ticketSuccessDesc:
+            "تم إيقاف تحويل المستحقات مؤقتاً. سيتواصل معك فريق الدعم خلال ساعتين.",
+          ticketIdLabel: "رقم التذكرة:",
+          returnFromIssueText: "العودة إلى الشاشة الرئيسية",
+        },
+        en: {
+          dir: "ltr",
+          langToggle: "العربية",
+          mainHeading: "Was the service completed successfully?",
+          mainDesc:
+            "Your confirmation starts the warranty period if applicable, after which the provider's dues are transferred. If the service has no warranty, they are transferred upon confirmation.",
+          confirmBtnText: "Yes, no issues",
+          issueBtnText: "I have an issue",
+          toastBackDefault: "You are on the service confirmation screen",
+          toastBackReset: "Returned to service confirmation",
+          // Success Screen
+          successTitle: "Service Confirmed!",
+          successSubtitle:
+            "Thank you for confirming. Warranty protection is now active and the provider's payout has been initiated.",
+          warrantyLabel: "Warranty Status",
+          warrantyStatusText: "Active (30 Days)",
+          payoutLabel: "Provider Payout",
+          payoutStatusText: "Transferred ✓",
+          ratePrompt: "How was your experience with the provider?",
+          ratingDefault: "Tap the stars to rate",
+          ratingLabels: [
+            "Very poor",
+            "Needs improvement",
+            "Good service",
+            "Great experience",
+            "Outstanding service!",
+          ],
+          resetSuccessText: "Back to previous screen",
+          // Issue Sheet
+          sheetTitle: "Report a Service Issue",
+          sheetSubtitle:
+            "Provider payout will be held safely while our support team reviews your case.",
+          categoryLabel: "Issue Category",
+          categories: {
+            quality: "Service Quality",
+            delay: "Schedule Delay",
+            payment: "Payment Issue",
+            other: "Other",
+          },
+          detailsLabel: "Additional Details",
+          detailsPlaceholder: "Tell us what happened so we can assist you quickly...",
+          issueError: "Please provide a brief description before submitting.",
+          submitIssueText: "Submit Report & Hold Payout",
+          ticketSuccessTitle: "Report Received",
+          ticketSuccessDesc:
+            "Provider payout has been paused. Our support team will reach out within 2 hours.",
+          ticketIdLabel: "Ticket ID:",
+          returnFromIssueText: "Return to Home Screen",
+        },
+      };
+
+      // Application State
+      let currentLang = "ar";
+      let currentView = "main"; // "main" | "success"
+      let selectedRating = 0;
+      let selectedCategory = "quality";
+      let toastTimeout = null;
+
+      // DOM Elements
+      const htmlEl = document.documentElement;
+      const langBtn = document.getElementById("langBtn");
+      const backBtn = document.getElementById("backBtn");
+      const backChevron = document.getElementById("backChevron");
+
+      const mainScreen = document.getElementById("mainScreen");
+      const successScreen = document.getElementById("successScreen");
+      const confirmBtn = document.getElementById("confirmBtn");
+      const issueBtn = document.getElementById("issueBtn");
+      const resetFromSuccessBtn = document.getElementById("resetFromSuccessBtn");
+
+      const issueModalOverlay = document.getElementById("issueModalOverlay");
+      const closeSheetBtn = document.getElementById("closeSheetBtn");
+      const issueFormView = document.getElementById("issueFormView");
+      const issueSubmittedView = document.getElementById("issueSubmittedView");
+      const issueDetails = document.getElementById("issueDetails");
+      const issueError = document.getElementById("issueError");
+      const submitIssueBtn = document.getElementById("submitIssueBtn");
+      const returnFromIssueBtn = document.getElementById("returnFromIssueBtn");
+
+      const starButtons = document.querySelectorAll(".star-btn");
+      const categoryChips = document.querySelectorAll(".cat-chip");
+
+      // Helper: Show subtle toast message
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        const toastText = document.getElementById("toastText");
+        toastText.textContent = message;
+
+        toast.classList.remove("opacity-0", "-translate-y-2");
+        toast.classList.add("opacity-100", "translate-y-0");
+
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove("opacity-100", "translate-y-0");
+          toast.classList.add("opacity-0", "-translate-y-2");
+        }, 2400);
+      }
+
+      // Render UI text based on current language
+      function applyLanguage(lang) {
+        currentLang = lang;
+        const t = translations[lang];
+
+        htmlEl.setAttribute("lang", lang);
+        htmlEl.setAttribute("dir", t.dir);
+
+        // Rotate back chevron cleanly: '>' in RTL, '<' in LTR
+        if (lang === "ar") {
+          backChevron.style.transform = "rotate(0deg)";
+        } else {
+          backChevron.style.transform = "rotate(180deg)";
+        }
+
+        // Update all text nodes
+        langBtn.textContent = t.langToggle;
+        document.getElementById("mainHeading").textContent = t.mainHeading;
+        document.getElementById("mainDesc").textContent = t.mainDesc;
+        document.getElementById("confirmBtnText").textContent = t.confirmBtnText;
+        document.getElementById("issueBtnText").textContent = t.issueBtnText;
+
+        // Success screen nodes
+        document.getElementById("successTitle").textContent = t.successTitle;
+        document.getElementById("successSubtitle").textContent = t.successSubtitle;
+        document.getElementById("warrantyLabel").textContent = t.warrantyLabel;
+        document.getElementById("warrantyStatusText").textContent = t.warrantyStatusText;
+        document.getElementById("payoutLabel").textContent = t.payoutLabel;
+        document.getElementById("payoutStatusText").textContent = t.payoutStatusText;
+        document.getElementById("ratePrompt").textContent = t.ratePrompt;
+        document.getElementById("resetSuccessText").textContent = t.resetSuccessText;
+
+        updateRatingText();
+
+        // Issue sheet nodes
+        document.getElementById("sheetTitle").textContent = t.sheetTitle;
+        document.getElementById("sheetSubtitle").textContent = t.sheetSubtitle;
+        document.getElementById("categoryLabel").textContent = t.categoryLabel;
+        document.getElementById("detailsLabel").textContent = t.detailsLabel;
+        issueDetails.setAttribute("placeholder", t.detailsPlaceholder);
+        issueError.textContent = t.issueError;
+        document.getElementById("submitIssueText").textContent = t.submitIssueText;
+        document.getElementById("ticketSuccessTitle").textContent = t.ticketSuccessTitle;
+        document.getElementById("ticketSuccessDesc").textContent = t.ticketSuccessDesc;
+        document.getElementById("ticketIdLabel").textContent = t.ticketIdLabel;
+        document.getElementById("returnFromIssueText").textContent = t.returnFromIssueText;
+
+        categoryChips.forEach((chip) => {
+          const catKey = chip.getAttribute("data-cat");
+          const span = chip.querySelector(".cat-text");
+          if (span && t.categories[catKey]) {
+            span.textContent = t.categories[catKey];
+          }
+        });
+      }
+
+      // Switch to Success Screen
+      function openSuccessScreen() {
+        currentView = "success";
+        mainScreen.classList.add("hidden");
+        successScreen.classList.remove("hidden");
+        successScreen.classList.add("flex");
+      }
+
+      // Return to Main Confirmation Screen
+      function resetToMainScreen(notify = false) {
+        currentView = "main";
+        successScreen.classList.add("hidden");
+        successScreen.classList.remove("flex");
+        mainScreen.classList.remove("hidden");
+        closeIssueSheet();
+
+        if (notify) {
+          showToast(translations[currentLang].toastBackReset);
+        }
+      }
+
+      // Open Issue Bottom Sheet
+      function openIssueSheet() {
+        issueError.classList.add("hidden");
+        issueFormView.classList.remove("hidden");
+        issueSubmittedView.classList.add("hidden");
+        issueModalOverlay.classList.remove("hidden");
+      }
+
+      // Close Issue Bottom Sheet
+      function closeIssueSheet() {
+        issueModalOverlay.classList.add("hidden");
+      }
+
+      // Star Rating Handler
+      function updateStars(rating) {
+        selectedRating = rating;
+        starButtons.forEach((btn) => {
+          const starVal = Number(btn.getAttribute("data-star"));
+          if (starVal <= rating) {
+            btn.classList.remove("text-[#C7BEB0]");
+            btn.classList.add("text-[#F2A827]");
+          } else {
+            btn.classList.remove("text-[#F2A827]");
+            btn.classList.add("text-[#C7BEB0]");
+          }
+        });
+        updateRatingText();
+      }
+
+      function updateRatingText() {
+        const feedbackEl = document.getElementById("ratingFeedback");
+        const t = translations[currentLang];
+        if (selectedRating > 0) {
+          feedbackEl.textContent = `${t.ratingLabels[selectedRating - 1]} (${selectedRating}/5)`;
+          feedbackEl.classList.add("text-[#1D4D44]", "font-bold");
+          feedbackEl.classList.remove("text-[#736E66]");
+        } else {
+          feedbackEl.textContent = t.ratingDefault;
+          feedbackEl.classList.remove("text-[#1D4D44]", "font-bold");
+          feedbackEl.classList.add("text-[#736E66]");
+        }
+      }
+
+      // Event Listeners
+      langBtn.addEventListener("click", () => {
+        applyLanguage(currentLang === "ar" ? "en" : "ar");
+      });
+
+      backBtn.addEventListener("click", () => {
+        if (!issueModalOverlay.classList.contains("hidden")) {
+          closeIssueSheet();
+          return;
+        }
+        if (currentView !== "main") {
+          resetToMainScreen(true);
+        } else {
+          showToast(translations[currentLang].toastBackDefault);
+        }
+      });
+
+      confirmBtn.addEventListener("click", openSuccessScreen);
+
+      resetFromSuccessBtn.addEventListener("click", () => {
+        updateStars(0);
+        resetToMainScreen(true);
+      });
+
+      issueBtn.addEventListener("click", openIssueSheet);
+      closeSheetBtn.addEventListener("click", closeIssueSheet);
+
+      // Close sheet when clicking outside backdrop
+      issueModalOverlay.addEventListener("click", (e) => {
+        if (e.target === issueModalOverlay) {
+          closeIssueSheet();
+        }
+      });
+
+      // Category selection chips
+      categoryChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          selectedCategory = chip.getAttribute("data-cat");
+          categoryChips.forEach((c) => {
+            c.classList.remove("bg-[#1E1E1E]", "text-[#F7F1E5]", "border-[#1E1E1E]", "font-bold");
+            c.classList.add("bg-white", "text-[#1E1E1E]", "border-[#A69D90]", "font-medium");
+          });
+          chip.classList.remove("bg-white", "text-[#1E1E1E]", "border-[#A69D90]", "font-medium");
+          chip.classList.add("bg-[#1E1E1E]", "text-[#F7F1E5]", "border-[#1E1E1E]", "font-bold");
+        });
+      });
+
+      // Submit issue ticket
+      submitIssueBtn.addEventListener("click", () => {
+        const text = issueDetails.value.trim();
+        if (!text) {
+          issueError.classList.remove("hidden");
+          issueDetails.focus();
+          return;
+        }
+        issueError.classList.add("hidden");
+        issueFormView.classList.add("hidden");
+        issueSubmittedView.classList.remove("hidden");
+      });
+
+      returnFromIssueBtn.addEventListener("click", () => {
+        issueDetails.value = "";
+        closeIssueSheet();
+      });
+
+      // Star buttons
+      starButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = Number(btn.getAttribute("data-star"));
+          updateStars(val);
+        });
+      });
+
+      // Initialize default Arabic RTL state
+      applyLanguage("ar");
+    })();
+  </script>
+
+<script id="beitna-mobile-router">
+(function() {
+  const ROOT = "../";
+  const CURRENT = "CCC/C15.html";
+  try {
+    let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+    if (stack[stack.length - 1] !== CURRENT) {
+      stack.push(CURRENT);
+      if (stack.length > 60) stack.shift();
+      sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+    }
+    localStorage.setItem("beitna_last_page", CURRENT);
+  } catch (e) {}
+  function goTo(targetRel) {
+    try {
+      let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+      if (stack[stack.length - 1] !== targetRel) {
+        stack.push(targetRel);
+        sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+      }
+    } catch (e) {}
+    window.location.href = ROOT + targetRel;
+  }
+  function goBack() {
+    try {
+      let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+      if (stack.length > 1) {
+        stack.pop();
+        const prev = stack.pop();
+        sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+        window.location.href = ROOT + prev;
+        return;
+      }
+    } catch (e) {}
+    if (CURRENT.startsWith("AAA/")) goTo("AAA/A2.html");
+    else if (CURRENT.startsWith("CCC/")) goTo("CCC/C3.html");
+    else if (CURRENT.startsWith("SSS/")) goTo("SSS/S10.html");
+    else goTo("p2.html");
+  }
+  window.beitnaGo = goTo;
+  window.beitnaBack = goBack;
+  function mountMobileBar() {
+    if (document.getElementById("beitna-mobile-topbar")) return;
+    const style = document.createElement("style");
+    style.id = "beitna-mobile-style";
+    style.textContent = `
+      html, body { max-width: 100vw; overflow-x: hidden; padding-bottom: 68px !important; }
+      #beitna-mobile-topbar {
+        position: fixed; top: 10px; left: 10px; z-index: 99999;
+        display: flex; align-items: center; gap: 6px;
+        background: rgba(24, 24, 27, 0.88); color: #fff;
+        backdrop-filter: blur(8px); padding: 5px 8px; border-radius: 999px;
+        font-family: 'Cairo', sans-serif; font-size: 11px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+      }
+      #beitna-mobile-topbar button, #beitna-mobile-topbar select {
+        background: rgba(255,255,255,0.14); color: #fff; border: none;
+        border-radius: 999px; padding: 4px 8px; font-family: 'Cairo', sans-serif;
+        font-size: 11px; cursor: pointer; min-height: 28px;
+      }
+      #beitna-mobile-topbar select option { color: #111; background: #fff; }
+      #beitna-mobile-bottombar {
+        position: fixed; bottom: 0; left: 0; right: 0; z-index: 99998;
+        height: 54px; background: #ffffff; border-top: 1px solid #e5e7eb;
+        display: flex; justify-content: space-around; align-items: center;
+        font-family: 'Cairo', sans-serif; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+      }
+      #beitna-mobile-bottombar button {
+        flex: 1; height: 100%; border: none; background: transparent;
+        color: #4b5563; font-family: 'Cairo', sans-serif; font-size: 11px;
+        font-weight: 700; cursor: pointer; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 2px;
+      }
+      #beitna-mobile-bottombar button.active { color: #0f766e; background: rgba(15, 118, 110, 0.07); }
+    `;
+    document.head.appendChild(style);
+    const topbar = document.createElement("div");
+    topbar.id = "beitna-mobile-topbar";
+    topbar.innerHTML = `
+      <button type="button" onclick="window.beitnaBack()">↩ رجوع</button>
+      <button type="button" onclick="window.beitnaGo('p2.html')">الأدوار</button>
+      <select id="beitna-page-jump" aria-label="انتقال سريع للصفحات">
+        <option value="">انتقال...</option>
+        <optgroup label="البداية والأدوار">
+          <option value="P1.html">P1 - الرئيسية</option>
+          <option value="p2.html">p2 - اختيار الدور</option>
+        </optgroup>
+        <optgroup label="العميل (CCC)">
+          <option value="CCC/C1.html">C1 - إنشاء حساب</option>
+          <option value="CCC/C2.html">C2 - تسجيل الدخول</option>
+          <option value="CCC/C3.html">C3 - نوع الحجز</option>
+          <option value="CCC/C4.html">C4 - ماذا تحتاج (1/5)</option>
+          <option value="CCC/C5.html">C5 - اختر المزود (2/5)</option>
+          <option value="CCC/C6.html">C6 - لا يوجد مزودون</option>
+          <option value="CCC/C7.html">C7 - الموعد والموقع</option>
+          <option value="CCC/C8.html">C8 - الدفع (4/5)</option>
+          <option value="CCC/C9.html">C9 - فشل الدفع</option>
+          <option value="CCC/C10.html">C10 - تأكيد الحجز</option>
+          <option value="CCC/C11.html">C11 - حجوزاتي</option>
+          <option value="CCC/C12.html">C12 - متابعة الحجز</option>
+          <option value="CCC/C13.html">C13 - إلغاء الحجز</option>
+          <option value="CCC/C14.html">C14 - ورقة الإتمام</option>
+          <option value="CCC/C15.html">C15 - تأكيد الاكتمال</option>
+          <option value="CCC/C16.html">C16 - التقييم</option>
+          <option value="CCC/C17.html">C17 - طلب ضمان</option>
+          <option value="CCC/C18.html">C18 - حسابي</option>
+          <option value="CCC/C19.html">C19 - الإشعارات</option>
+        </optgroup>
+        <optgroup label="مزود الخدمة (SSS)">
+          <option value="SSS/S1.html">S1 - ابدأ كمزود</option>
+          <option value="SSS/S2.html">S2 - دخول المزود</option>
+          <option value="SSS/S3.html">S3 - بيانات الشركة</option>
+          <option value="SSS/S4.html">S4 - الرخصة التجارية</option>
+          <option value="SSS/S5.html">S5 - الحساب البنكي</option>
+          <option value="SSS/S6.html">S6 - التخصصات</option>
+          <option value="SSS/S7.html">S7 - الاتفاقية (6/6)</option>
+          <option value="SSS/S8.html">S8 - قيد المراجعة</option>
+          <option value="SSS/S9.html">S9 - لم يُعتمد بعد</option>
+          <option value="SSS/S10.html">S10 - الطلبات</option>
+          <option value="SSS/S11.html">S11 - طلب مستعجل</option>
+          <option value="SSS/S12.html">S12 - تفاصيل طلب</option>
+          <option value="SSS/S13.html">S13 - خدماتي وأسعاري</option>
+          <option value="SSS/S14.html">S14 - رصيدي</option>
+          <option value="SSS/S15.html">S15 - الإشعارات</option>
+          <option value="SSS/S16.html">S16 - حسابي</option>
+        </optgroup>
+        <optgroup label="الأدمن (AAA)">
+          <option value="AAA/A1.html">A1 - دخول الأدمن</option>
+          <option value="AAA/A2.html">A2 - نظرة عامة</option>
+          <option value="AAA/A3.html">A3 - الطلبات</option>
+          <option value="AAA/A4.html">A4 - المزودون</option>
+          <option value="AAA/A5.html">A5 - مراجعة رخصة</option>
+          <option value="AAA/A6.html">A6 - أوراق الإتمام</option>
+          <option value="AAA/A7.html">A7 - تفاصيل ورقة إتمام</option>
+          <option value="AAA/A8.html">A8 - التحويلات</option>
+          <option value="AAA/A9.html">A9 - تحويل لمزود</option>
+          <option value="AAA/A10.html">A10 - طلبات الضمان</option>
+          <option value="AAA/A11.html">A11 - الكتالوج</option>
+          <option value="AAA/A12.html">A12 - الإعدادات</option>
+          <option value="AAA/A13.html">A13 - التنبيهات</option>
+          <option value="AAA/A14.html">A14 - المزيد</option>
+        </optgroup>
+      </select>
+    `;
+    document.body.appendChild(topbar);
+    const sel = document.getElementById("beitna-page-jump");
+    sel.value = CURRENT;
+    sel.addEventListener("change", function() { if (this.value) goTo(this.value); });
+    const bottombar = document.createElement("nav");
+    bottombar.id = "beitna-mobile-bottombar";
+    let tabs = [];
+    if (CURRENT.startsWith("CCC/")) {
+      tabs = [
+        { label: "الرئيسية", target: "P1.html" },
+        { label: "احجز", target: "CCC/C3.html" },
+        { label: "حجوزاتي", target: "CCC/C11.html" },
+        { label: "الإشعارات", target: "CCC/C19.html" },
+        { label: "حسابي", target: "CCC/C18.html" }
+      ];
+    } else if (CURRENT.startsWith("SSS/")) {
+      tabs = [
+        { label: "الطلبات", target: "SSS/S10.html" },
+        { label: "خدماتي", target: "SSS/S13.html" },
+        { label: "رصيدي", target: "SSS/S14.html" },
+        { label: "الإشعارات", target: "SSS/S15.html" },
+        { label: "حسابي", target: "SSS/S16.html" }
+      ];
+    } else if (CURRENT.startsWith("AAA/")) {
+      tabs = [
+        { label: "نظرة عامة", target: "AAA/A2.html" },
+        { label: "الطلبات", target: "AAA/A3.html" },
+        { label: "المزودون", target: "AAA/A4.html" },
+        { label: "التحويلات", target: "AAA/A8.html" },
+        { label: "المزيد", target: "AAA/A14.html" }
+      ];
+    } else {
+      tabs = [
+        { label: "الخدمات", target: "P1.html" },
+        { label: "اختيار الدور", target: "p2.html" },
+        { label: "العميل", target: "CCC/C3.html" },
+        { label: "المزود", target: "SSS/S1.html" },
+        { label: "الأدمن", target: "AAA/A1.html" }
+      ];
+    }
+    tabs.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = t.label;
+      if (CURRENT === t.target) btn.classList.add("active");
+      btn.addEventListener("click", () => goTo(t.target));
+      bottombar.appendChild(btn);
+    });
+    document.body.appendChild(bottombar);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountMobileBar);
+  } else {
+    mountMobileBar();
+  }
+})();
+</script>
+
+
+<script id="beitna-pwa-register">
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("../sw.js").catch(function () {});
+  });
+}
+</script>
+
+</body>
+</html>

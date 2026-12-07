@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مرحباً بك في بيتنا — اختيار الدور</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Theme & Surface Tokens */
+    :root {
+      --bg-canvas: #e5e0d5;
+      --bg-screen: #f7f4eb;
+      --bg-cream-card: #fdfbf6;
+      --emerald-dark: #0e3e2e;
+      --emerald-mid: #16523e;
+      --charcoal-dark: #111f1a;
+      --amber: #e69b22;
+      --amber-hover: #cf8410;
+      --text-primary: #17201c;
+      --text-secondary: #67706a;
+      --border-subtle: #dfd9ca;
+      --shadow-screen: 0 20px 50px rgba(14, 38, 28, 0.14);
+      --shadow-cream: 0 6px 18px rgba(14, 62, 46, 0.06);
+      --shadow-emerald: 0 10px 24px rgba(14, 62, 46, 0.2);
+      --shadow-charcoal: 0 10px 22px rgba(17, 31, 26, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 18px 12px;
+    }
+
+    /* Standalone Mobile Screen Container */
+    .mobile-screen {
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--bg-screen);
+      border-radius: 28px;
+      padding: 22px 20px 26px;
+      box-shadow: var(--shadow-screen);
+      border: 1px solid rgba(14, 62, 46, 0.1);
+    }
+
+    /* Top Bar: Language Toggle + Circular Back Button */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .lang-toggle-btn {
+      background-color: var(--bg-cream-card);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 15px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .lang-toggle-btn:hover {
+      background-color: #f2ede2;
+      border-color: var(--emerald-mid);
+    }
+
+    .lang-toggle-btn:active {
+      transform: scale(0.97);
+    }
+
+    .back-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--bg-cream-card);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .back-circle-btn:hover {
+      background-color: #f2ede2;
+      border-color: var(--emerald-dark);
+    }
+
+    .back-circle-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Header Typography */
+    .screen-header {
+      margin-bottom: 22px;
+    }
+
+    .screen-title {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .screen-subtitle {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Role Cards Stack */
+    .role-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .role-card {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      padding: 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      text-align: start;
+      font-family: inherit;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .role-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .role-card:active {
+      transform: scale(0.99);
+    }
+
+    /* Highlight state when a role is selected */
+    .role-card.is-selected {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* Card 1: Client (Dark Emerald with Geometric Star Pattern) */
+    .role-card--client {
+      background: linear-gradient(155deg, var(--emerald-dark) 0%, var(--emerald-mid) 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--shadow-emerald);
+    }
+
+    .role-card--client::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      background-image:
+        radial-gradient(circle at 18px 18px, #ffffff 1.5px, transparent 1.7px),
+        radial-gradient(circle at 46px 46px, transparent 5px, rgba(255, 255, 255, 0.42) 5.8px, transparent 6.6px);
+      background-size: 64px 64px;
+      pointer-events: none;
+    }
+
+    /* Card 2: Service Provider (Warm Cream Card) */
+    .role-card--provider {
+      background-color: var(--bg-cream-card);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-subtle);
+      box-shadow: var(--shadow-cream);
+    }
+
+    .role-card--provider:hover {
+      border-color: var(--emerald-mid);
+    }
+
+    /* Card 3: Admin (Dark Charcoal Card) */
+    .role-card--admin {
+      background: linear-gradient(155deg, #1a2a24 0%, var(--charcoal-dark) 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: var(--shadow-charcoal);
+    }
+
+    .role-card__inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .role-card__chevron {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .role-card--client .role-card__chevron {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+
+    .role-card--provider .role-card__chevron {
+      background-color: #e6efe9;
+      color: var(--emerald-dark);
+    }
+
+    .role-card--admin .role-card__chevron {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .role-card__text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .role-card__title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .role-card__desc {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .role-card--client .role-card__desc {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .role-card--provider .role-card__desc {
+      color: var(--text-secondary);
+    }
+
+    .role-card--admin .role-card__desc {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .role-card__badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .role-card__badge--amber {
+      background-color: var(--amber);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(230, 155, 34, 0.3);
+    }
+
+    .role-card__badge--admin {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Footer Disclaimer Note */
+    .screen-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Confirmation Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 22, 18, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 360px;
+      background-color: var(--bg-cream-card);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border-subtle);
+      animation: modalPop 0.2s ease;
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .modal-pill {
+      background-color: #e6efe9;
+      color: var(--emerald-dark);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      margin-bottom: 8px;
+    }
+
+    .modal-description {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .modal-status {
+      display: none;
+      background-color: #fff6e5;
+      border: 1px solid rgba(230, 155, 34, 0.45);
+      color: #7c4d03;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .modal-status.is-visible {
+      display: block;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btn-cancel {
+      flex: 1;
+      background-color: #f2ede2;
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-btn-confirm {
+      flex: 1.4;
+      background-color: var(--amber);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .modal-btn-confirm:hover {
+      background-color: var(--amber-hover);
+    }
+  </style>
+
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0f766e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="بيتنا" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+
+</head>
+<body>
+  <main class="mobile-screen" id="roleSelectionScreen" aria-labelledby="screenTitle">
+    <!-- Top Controls Bar -->
+    <div class="top-bar">
+      <button type="button" class="lang-toggle-btn" id="langToggleBtn">English</button>
+      <button type="button" class="back-circle-btn" id="backCircleBtn" aria-label="رجوع">
+        <span id="backArrowSymbol">›</span>
+      </button>
+    </div>
+
+    <!-- Title & Subtitle -->
+    <header class="screen-header">
+      <h1 class="screen-title" id="screenTitle">مرحباً بك في بيتنا</h1>
+      <p class="screen-subtitle" id="screenSubtitle">اختر كيف تريد المتابعة.</p>
+    </header>
+
+    <!-- Role Selection Cards -->
+    <section class="role-cards" aria-label="خيارات الدور">
+      <!-- 1. Client -->
+      <button type="button" class="role-card role-card--client" id="cardClient" data-role="client" aria-pressed="false">
+        <div class="role-card__inner">
+          <span class="role-card__chevron card-chevron" aria-hidden="true">‹</span>
+          <div class="role-card__text">
+            <span class="role-card__title" id="titleClient">عميل</span>
+            <span class="role-card__desc" id="descClient">احجز خدمات بيتك بسعر واضح.</span>
+          </div>
+          <span class="role-card__badge role-card__badge--amber" aria-hidden="true">C</span>
+        </div>
+      </button>
+
+      <!-- 2. Service Provider -->
+      <button type="button" class="role-card role-card--provider" id="cardProvider" data-role="provider" aria-pressed="false">
+        <div class="role-card__inner">
+          <span class="role-card__chevron card-chevron" aria-hidden="true">‹</span>
+          <div class="role-card__text">
+            <span class="role-card__title" id="titleProvider">مزود خدمة</span>
+            <span class="role-card__desc" id="descProvider">استقبل الطلبات وحدد أسعارك بنفسك.</span>
+          </div>
+          <span class="role-card__badge role-card__badge--amber" aria-hidden="true">S</span>
+        </div>
+      </button>
+
+      <!-- 3. Admin -->
+      <button type="button" class="role-card role-card--admin" id="cardAdmin" data-role="admin" aria-pressed="false">
+        <div class="role-card__inner">
+          <span class="role-card__chevron card-chevron" aria-hidden="true">›</span>
+          <div class="role-card__text">
+            <span class="role-card__title" id="titleAdmin">أدمن</span>
+            <span class="role-card__desc" id="descAdmin">إدارة المنصة والخدمات والمزودين، لفريق بيتنا فقط.</span>
+          </div>
+          <span class="role-card__badge role-card__badge--admin" aria-hidden="true">A</span>
+        </div>
+      </button>
+    </section>
+
+    <!-- Footer Note -->
+    <footer class="screen-footer" id="screenFooter">
+      بيتنا وسيط بين أصحاب المنازل ومزودي الخدمات المرخّصين.
+    </footer>
+  </main>
+
+  <!-- Role / Back Confirmation Modal -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-badge-row">
+        <span class="modal-pill" id="modalBadgeText">بيتنا</span>
+      </div>
+      <h2 class="modal-title" id="modalTitle">تأكيد الاختيار</h2>
+      <p class="modal-description" id="modalDescription"></p>
+      <div class="modal-status" id="modalStatusBox"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn-cancel" id="modalCancelBtn">إغلاق</button>
+        <button type="button" class="modal-btn-confirm" id="modalConfirmBtn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TRANSLATIONS = {
+      ar: {
+        dir: "rtl",
+        langToggle: "English",
+        backAria: "رجوع",
+        backSymbol: "›",
+        cardChevron: "‹",
+        screenTitle: "مرحباً بك في بيتنا",
+        screenSubtitle: "اختر كيف تريد المتابعة.",
+        clientTitle: "عميل",
+        clientDesc: "احجز خدمات بيتك بسعر واضح.",
+        providerTitle: "مزود خدمة",
+        providerDesc: "استقبل الطلبات وحدد أسعارك بنفسك.",
+        adminTitle: "أدمن",
+        adminDesc: "إدارة المنصة والخدمات والمزودين، لفريق بيتنا فقط.",
+        footerNote: "بيتنا وسيط بين أصحاب المنازل ومزودي الخدمات المرخّصين.",
+        modalBadge: "بيتنا • تأكيد الدور",
+        cancelLabel: "إغلاق",
+        confirmLabel: "تأكيد المتابعة",
+        roles: {
+          client: {
+            title: "المتابعة كـ عميل",
+            desc: "ستنتقل إلى تجربة العميل لحجز خدمات المنزل بأسعار واضحة قبل الدفع.",
+            confirmed: "تم تأكيد اختيار الدور: عميل (Client)."
+          },
+          provider: {
+            title: "المتابعة كـ مزود خدمة",
+            desc: "ستنتقل إلى تجربة مزود الخدمة لاستقبال الطلبات وتحديد أسعارك بنفسك.",
+            confirmed: "تم تأكيد اختيار الدور: مزود خدمة (Service Provider)."
+          },
+          admin: {
+            title: "المتابعة كـ أدمن",
+            desc: "مخصص لفريق بيتنا لإدارة المنصة والخدمات والمزودين.",
+            confirmed: "تم تأكيد اختيار الدور: أدمن (Admin)."
+          },
+          back: {
+            title: "الرجوع إلى الشاشة السابقة",
+            desc: "هل ترغب بالرجوع من شاشة اختيار الدور؟",
+            confirmed: "تم تسجيل طلب الرجوع من شاشة اختيار الدور."
+          }
+        }
+      },
+      en: {
+        dir: "ltr",
+        langToggle: "العربية",
+        backAria: "Back",
+        backSymbol: "‹",
+        cardChevron: "›",
+        screenTitle: "Welcome to Baytna",
+        screenSubtitle: "Choose how you want to continue.",
+        clientTitle: "Client",
+        clientDesc: "Book home services with clear pricing.",
+        providerTitle: "Service Provider",
+        providerDesc: "Receive requests and set your own prices.",
+        adminTitle: "Admin",
+        adminDesc: "Manage platform, services, and providers — Baytna team only.",
+        footerNote: "Baytna acts as a mediator between homeowners and licensed service providers.",
+        modalBadge: "Baytna • Role Confirmation",
+        cancelLabel: "Close",
+        confirmLabel: "Confirm",
+        roles: {
+          client: {
+            title: "Continue as Client",
+            desc: "Proceed to the Client experience to book home services with transparent pricing.",
+            confirmed: "Confirmed role selection: Client."
+          },
+          provider: {
+            title: "Continue as Service Provider",
+            desc: "Proceed to the Service Provider experience to receive requests and set your rates.",
+            confirmed: "Confirmed role selection: Service Provider."
+          },
+          admin: {
+            title: "Continue as Admin",
+            desc: "For Baytna team only to manage the platform, services, and providers.",
+            confirmed: "Confirmed role selection: Admin."
+          },
+          back: {
+            title: "Go Back",
+            desc: "Would you like to go back from the role selection screen?",
+            confirmed: "Back action registered on the role selection screen."
+          }
+        }
+      }
+    };
+
+    const state = {
+      lang: "ar",
+      selectedRole: null,
+      pendingAction: null
+    };
+
+    const roleButtons = Array.from(document.querySelectorAll(".role-card"));
+    const modalOverlay = document.getElementById("confirmModal");
+    const modalStatusBox = document.getElementById("modalStatusBox");
+
+    function updateCardSelectionUI() {
+      roleButtons.forEach((btn) => {
+        const isMatch = state.selectedRole === btn.dataset.role;
+        btn.classList.toggle("is-selected", isMatch);
+        btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+      });
+    }
+
+    function applyTranslations() {
+      const t = TRANSLATIONS[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = t.dir;
+
+      document.getElementById("langToggleBtn").textContent = t.langToggle;
+      document.getElementById("backCircleBtn").setAttribute("aria-label", t.backAria);
+      document.getElementById("backArrowSymbol").textContent = t.backSymbol;
+
+      document.getElementById("screenTitle").textContent = t.screenTitle;
+      document.getElementById("screenSubtitle").textContent = t.screenSubtitle;
+
+      document.getElementById("titleClient").textContent = t.clientTitle;
+      document.getElementById("descClient").textContent = t.clientDesc;
+
+      document.getElementById("titleProvider").textContent = t.providerTitle;
+      document.getElementById("descProvider").textContent = t.providerDesc;
+
+      document.getElementById("titleAdmin").textContent = t.adminTitle;
+      document.getElementById("descAdmin").textContent = t.adminDesc;
+
+      document.querySelectorAll(".card-chevron").forEach((el) => {
+        el.textContent = t.cardChevron;
+      });
+
+      document.getElementById("screenFooter").textContent = t.footerNote;
+      document.getElementById("modalBadgeText").textContent = t.modalBadge;
+      document.getElementById("modalCancelBtn").textContent = t.cancelLabel;
+      document.getElementById("modalConfirmBtn").textContent = t.confirmLabel;
+
+      if (state.pendingAction && modalOverlay.classList.contains("is-open")) {
+        const actionInfo = t.roles[state.pendingAction];
+        document.getElementById("modalTitle").textContent = actionInfo.title;
+        document.getElementById("modalDescription").textContent = actionInfo.desc;
+      }
+    }
+
+    function openConfirmationModal(actionKey) {
+      state.pendingAction = actionKey;
+      const t = TRANSLATIONS[state.lang];
+      const actionInfo = t.roles[actionKey];
+
+      document.getElementById("modalTitle").textContent = actionInfo.title;
+      document.getElementById("modalDescription").textContent = actionInfo.desc;
+
+      modalStatusBox.textContent = "";
+      modalStatusBox.classList.remove("is-visible");
+      modalOverlay.classList.add("is-open");
+    }
+
+    function closeConfirmationModal() {
+      modalOverlay.classList.remove("is-open");
+      modalStatusBox.textContent = "";
+      modalStatusBox.classList.remove("is-visible");
+    }
+
+    // Language toggle button
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      applyTranslations();
+    });
+
+    // Circular back button
+    document.getElementById("backCircleBtn").addEventListener("click", () => {
+      openConfirmationModal("back");
+    });
+
+    // Role cards click handler
+    roleButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const role = btn.dataset.role;
+        state.selectedRole = role;
+        updateCardSelectionUI();
+        openConfirmationModal(role);
+      });
+    });
+
+    // Modal confirm handler
+    document.getElementById("modalConfirmBtn").addEventListener("click", () => {
+      if (!state.pendingAction) return;
+      const t = TRANSLATIONS[state.lang];
+      modalStatusBox.textContent = t.roles[state.pendingAction].confirmed;
+      modalStatusBox.classList.add("is-visible");
+    });
+
+    // Modal close handlers
+    document.getElementById("modalCancelBtn").addEventListener("click", closeConfirmationModal);
+
+    modalOverlay.addEventListener("click", (event) => {
+      if (event.target === modalOverlay) {
+        closeConfirmationModal();
+      }
+    });
+
+    // Initialize standalone screen
+    applyTranslations();
+    updateCardSelectionUI();
+  </script>
+
+<script id="beitna-mobile-router">
+(function() {
+  const ROOT = "./";
+  const CURRENT = "p2.html";
+  try {
+    let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+    if (stack[stack.length - 1] !== CURRENT) {
+      stack.push(CURRENT);
+      if (stack.length > 60) stack.shift();
+      sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+    }
+    localStorage.setItem("beitna_last_page", CURRENT);
+  } catch (e) {}
+  function goTo(targetRel) {
+    try {
+      let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+      if (stack[stack.length - 1] !== targetRel) {
+        stack.push(targetRel);
+        sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+      }
+    } catch (e) {}
+    window.location.href = ROOT + targetRel;
+  }
+  function goBack() {
+    try {
+      let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+      if (stack.length > 1) {
+        stack.pop();
+        const prev = stack.pop();
+        sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+        window.location.href = ROOT + prev;
+        return;
+      }
+    } catch (e) {}
+    if (CURRENT.startsWith("AAA/")) goTo("AAA/A2.html");
+    else if (CURRENT.startsWith("CCC/")) goTo("CCC/C3.html");
+    else if (CURRENT.startsWith("SSS/")) goTo("SSS/S10.html");
+    else goTo("p2.html");
+  }
+  window.beitnaGo = goTo;
+  window.beitnaBack = goBack;
+  function mountMobileBar() {
+    if (document.getElementById("beitna-mobile-topbar")) return;
+    const style = document.createElement("style");
+    style.id = "beitna-mobile-style";
+    style.textContent = `
+      html, body { max-width: 100vw; overflow-x: hidden; padding-bottom: 68px !important; }
+      #beitna-mobile-topbar {
+        position: fixed; top: 10px; left: 10px; z-index: 99999;
+        display: flex; align-items: center; gap: 6px;
+        background: rgba(24, 24, 27, 0.88); color: #fff;
+        backdrop-filter: blur(8px); padding: 5px 8px; border-radius: 999px;
+        font-family: 'Cairo', sans-serif; font-size: 11px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+      }
+      #beitna-mobile-topbar button, #beitna-mobile-topbar select {
+        background: rgba(255,255,255,0.14); color: #fff; border: none;
+        border-radius: 999px; padding: 4px 8px; font-family: 'Cairo', sans-serif;
+        font-size: 11px; cursor: pointer; min-height: 28px;
+      }
+      #beitna-mobile-topbar select option { color: #111; background: #fff; }
+      #beitna-mobile-bottombar {
+        position: fixed; bottom: 0; left: 0; right: 0; z-index: 99998;
+        height: 54px; background: #ffffff; border-top: 1px solid #e5e7eb;
+        display: flex; justify-content: space-around; align-items: center;
+        font-family: 'Cairo', sans-serif; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+      }
+      #beitna-mobile-bottombar button {
+        flex: 1; height: 100%; border: none; background: transparent;
+        color: #4b5563; font-family: 'Cairo', sans-serif; font-size: 11px;
+        font-weight: 700; cursor: pointer; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 2px;
+      }
+      #beitna-mobile-bottombar button.active { color: #0f766e; background: rgba(15, 118, 110, 0.07); }
+    `;
+    document.head.appendChild(style);
+    const topbar = document.createElement("div");
+    topbar.id = "beitna-mobile-topbar";
+    topbar.innerHTML = `
+      <button type="button" onclick="window.beitnaBack()">↩ رجوع</button>
+      <button type="button" onclick="window.beitnaGo('p2.html')">الأدوار</button>
+      <select id="beitna-page-jump" aria-label="انتقال سريع للصفحات">
+        <option value="">انتقال...</option>
+        <optgroup label="البداية والأدوار">
+          <option value="P1.html">P1 - الرئيسية</option>
+          <option value="p2.html">p2 - اختيار الدور</option>
+        </optgroup>
+        <optgroup label="العميل (CCC)">
+          <option value="CCC/C1.html">C1 - إنشاء حساب</option>
+          <option value="CCC/C2.html">C2 - تسجيل الدخول</option>
+          <option value="CCC/C3.html">C3 - نوع الحجز</option>
+          <option value="CCC/C4.html">C4 - ماذا تحتاج (1/5)</option>
+          <option value="CCC/C5.html">C5 - اختر المزود (2/5)</option>
+          <option value="CCC/C6.html">C6 - لا يوجد مزودون</option>
+          <option value="CCC/C7.html">C7 - الموعد والموقع</option>
+          <option value="CCC/C8.html">C8 - الدفع (4/5)</option>
+          <option value="CCC/C9.html">C9 - فشل الدفع</option>
+          <option value="CCC/C10.html">C10 - تأكيد الحجز</option>
+          <option value="CCC/C11.html">C11 - حجوزاتي</option>
+          <option value="CCC/C12.html">C12 - متابعة الحجز</option>
+          <option value="CCC/C13.html">C13 - إلغاء الحجز</option>
+          <option value="CCC/C14.html">C14 - ورقة الإتمام</option>
+          <option value="CCC/C15.html">C15 - تأكيد الاكتمال</option>
+          <option value="CCC/C16.html">C16 - التقييم</option>
+          <option value="CCC/C17.html">C17 - طلب ضمان</option>
+          <option value="CCC/C18.html">C18 - حسابي</option>
+          <option value="CCC/C19.html">C19 - الإشعارات</option>
+        </optgroup>
+        <optgroup label="مزود الخدمة (SSS)">
+          <option value="SSS/S1.html">S1 - ابدأ كمزود</option>
+          <option value="SSS/S2.html">S2 - دخول المزود</option>
+          <option value="SSS/S3.html">S3 - بيانات الشركة</option>
+          <option value="SSS/S4.html">S4 - الرخصة التجارية</option>
+          <option value="SSS/S5.html">S5 - الحساب البنكي</option>
+          <option value="SSS/S6.html">S6 - التخصصات</option>
+          <option value="SSS/S7.html">S7 - الاتفاقية (6/6)</option>
+          <option value="SSS/S8.html">S8 - قيد المراجعة</option>
+          <option value="SSS/S9.html">S9 - لم يُعتمد بعد</option>
+          <option value="SSS/S10.html">S10 - الطلبات</option>
+          <option value="SSS/S11.html">S11 - طلب مستعجل</option>
+          <option value="SSS/S12.html">S12 - تفاصيل طلب</option>
+          <option value="SSS/S13.html">S13 - خدماتي وأسعاري</option>
+          <option value="SSS/S14.html">S14 - رصيدي</option>
+          <option value="SSS/S15.html">S15 - الإشعارات</option>
+          <option value="SSS/S16.html">S16 - حسابي</option>
+        </optgroup>
+        <optgroup label="الأدمن (AAA)">
+          <option value="AAA/A1.html">A1 - دخول الأدمن</option>
+          <option value="AAA/A2.html">A2 - نظرة عامة</option>
+          <option value="AAA/A3.html">A3 - الطلبات</option>
+          <option value="AAA/A4.html">A4 - المزودون</option>
+          <option value="AAA/A5.html">A5 - مراجعة رخصة</option>
+          <option value="AAA/A6.html">A6 - أوراق الإتمام</option>
+          <option value="AAA/A7.html">A7 - تفاصيل ورقة إتمام</option>
+          <option value="AAA/A8.html">A8 - التحويلات</option>
+          <option value="AAA/A9.html">A9 - تحويل لمزود</option>
+          <option value="AAA/A10.html">A10 - طلبات الضمان</option>
+          <option value="AAA/A11.html">A11 - الكتالوج</option>
+          <option value="AAA/A12.html">A12 - الإعدادات</option>
+          <option value="AAA/A13.html">A13 - التنبيهات</option>
+          <option value="AAA/A14.html">A14 - المزيد</option>
+        </optgroup>
+      </select>
+    `;
+    document.body.appendChild(topbar);
+    const sel = document.getElementById("beitna-page-jump");
+    sel.value = CURRENT;
+    sel.addEventListener("change", function() { if (this.value) goTo(this.value); });
+    const bottombar = document.createElement("nav");
+    bottombar.id = "beitna-mobile-bottombar";
+    let tabs = [];
+    if (CURRENT.startsWith("CCC/")) {
+      tabs = [
+        { label: "الرئيسية", target: "P1.html" },
+        { label: "احجز", target: "CCC/C3.html" },
+        { label: "حجوزاتي", target: "CCC/C11.html" },
+        { label: "الإشعارات", target: "CCC/C19.html" },
+        { label: "حسابي", target: "CCC/C18.html" }
+      ];
+    } else if (CURRENT.startsWith("SSS/")) {
+      tabs = [
+        { label: "الطلبات", target: "SSS/S10.html" },
+        { label: "خدماتي", target: "SSS/S13.html" },
+        { label: "رصيدي", target: "SSS/S14.html" },
+        { label: "الإشعارات", target: "SSS/S15.html" },
+        { label: "حسابي", target: "SSS/S16.html" }
+      ];
+    } else if (CURRENT.startsWith("AAA/")) {
+      tabs = [
+        { label: "نظرة عامة", target: "AAA/A2.html" },
+        { label: "الطلبات", target: "AAA/A3.html" },
+        { label: "المزودون", target: "AAA/A4.html" },
+        { label: "التحويلات", target: "AAA/A8.html" },
+        { label: "المزيد", target: "AAA/A14.html" }
+      ];
+    } else {
+      tabs = [
+        { label: "الخدمات", target: "P1.html" },
+        { label: "اختيار الدور", target: "p2.html" },
+        { label: "العميل", target: "CCC/C3.html" },
+        { label: "المزود", target: "SSS/S1.html" },
+        { label: "الأدمن", target: "AAA/A1.html" }
+      ];
+    }
+    tabs.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = t.label;
+      if (CURRENT === t.target) btn.classList.add("active");
+      btn.addEventListener("click", () => goTo(t.target));
+      bottombar.appendChild(btn);
+    });
+    document.body.appendChild(bottombar);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountMobileBar);
+  } else {
+    mountMobileBar();
+  }
+})();
+</script>
+
+
+<script id="beitna-pwa-register">
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بيتنا — طلبات الضمان</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       Baytna ("بيتنا") Admin Warranty Requests Design Tokens
+    ========================================================================= */
+    :root {
+      --bg-outer: #E8E2D4;
+      --bg-screen: #F3EDE0;
+      --bg-card: #FAF6EE;
+      --bg-bell: #ECE5D5;
+      --bg-nav: #FBF8F1;
+      --bg-nav-active: #E4EFE9;
+
+      --ink-title: #112F25;
+      --ink-dark: #1B2420;
+      --ink-muted: #7C786F;
+      --ink-nav-active: #124B3A;
+      --ink-white: #FFFFFF;
+
+      --border-card: #E5DEC9;
+      --border-bell: #C9BE9E;
+      --border-nav: #E5DEC9;
+      --border-sheet: #DDD4C2;
+
+      /* Status Pill Tokens */
+      --pill-new-bg: #F7D9D5;
+      --pill-new-fg: #A84A40;
+      --pill-provider-bg: #F4E2B8;
+      --pill-provider-fg: #8B6514;
+      --pill-resolved-bg: #DCEBE5;
+      --pill-resolved-fg: #24634C;
+
+      --screen-shadow: 0 22px 54px rgba(17, 47, 37, 0.13);
+      --card-shadow: 0 5px 16px rgba(27, 36, 32, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px 12px 24px;
+    }
+
+    /* =========================================================================
+       Centered Mobile Screen Frame
+    ========================================================================= */
+    .mobile-screen {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      min-height: 820px;
+      background-color: var(--bg-screen);
+      border-radius: 28px;
+      box-shadow: var(--screen-shadow);
+      border: 1px solid rgba(17, 47, 37, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen-scroll {
+      flex: 1;
+      padding: 20px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    /* =========================================================================
+       Top Header Row:
+       In RTL: Right -> "طلبات الضمان" (#112F25); Left -> Bell circle + "English" pill
+    ========================================================================= */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--ink-title);
+      line-height: 1.25;
+    }
+
+    .header-left-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .bell-circle-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--bg-bell);
+      color: var(--ink-dark);
+      border: 1px solid var(--border-bell);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.14s ease;
+    }
+
+    .bell-circle-btn:hover {
+      background-color: #e4dcc9;
+    }
+
+    .bell-circle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .bell-unread-dot {
+      position: absolute;
+      top: 8px;
+      inset-inline-end: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--pill-provider-fg);
+    }
+
+    .lang-pill-btn {
+      background-color: var(--bg-card);
+      color: var(--ink-dark);
+      border: 1px solid var(--border-bell);
+      border-radius: 999px;
+      padding: 6px 15px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.14s ease;
+    }
+
+    .lang-pill-btn:hover {
+      background-color: #f4efe3;
+    }
+
+    .lang-pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* =========================================================================
+       Three Stacked Warranty Claim Cards (20px Radius)
+    ========================================================================= */
+    .warranty-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .warranty-card {
+      width: 100%;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      padding: 18px 18px;
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: start;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .warranty-card:hover {
+      transform: translateY(-2px);
+      border-color: #d2c6ab;
+      box-shadow: 0 9px 20px rgba(27, 36, 32, 0.065);
+    }
+
+    .warranty-card:active {
+      transform: scale(0.99);
+    }
+
+    .warranty-order-code {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      line-height: 1.3;
+      margin-bottom: 6px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    html[dir="ltr"] .warranty-order-code {
+      text-align: left;
+    }
+
+    /* In RTL: text column on right, status pill on left */
+    .warranty-body-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .warranty-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .warranty-issue-line {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .warranty-remaining-line {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .status-pill {
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-pill.new {
+      background-color: var(--pill-new-bg);
+      color: var(--pill-new-fg);
+    }
+
+    .status-pill.provider {
+      background-color: var(--pill-provider-bg);
+      color: var(--pill-provider-fg);
+    }
+
+    .status-pill.resolved {
+      background-color: var(--pill-resolved-bg);
+      color: var(--pill-resolved-fg);
+    }
+
+    /* =========================================================================
+       Bottom Navigation Bar (#FBF8F1, 5 Items)
+    ========================================================================= */
+    .bottom-nav {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      background-color: var(--bg-nav);
+      border-top: 1px solid var(--border-nav);
+      padding: 8px 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      z-index: 25;
+    }
+
+    .nav-tab-btn {
+      background: transparent;
+      border: none;
+      border-radius: 14px;
+      padding: 4px 2px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink-muted);
+      transition: color 0.18s ease;
+    }
+
+    .nav-icon-wrap {
+      width: 46px;
+      height: 28px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-tab-btn span {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .nav-tab-btn.is-active {
+      color: var(--ink-nav-active);
+    }
+
+    .nav-tab-btn.is-active .nav-icon-wrap {
+      background-color: var(--bg-nav-active);
+      color: var(--ink-nav-active);
+    }
+
+    .nav-tab-btn.is-active span {
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       Toast Banner
+    ========================================================================= */
+    .toast-banner {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      width: calc(100% - 32px);
+      max-width: 378px;
+      background-color: var(--ink-title);
+      color: var(--ink-white);
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(17, 47, 37, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast-banner.is-shown {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       Bottom Sheet & Modal Overlays
+    ========================================================================= */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 47, 37, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      z-index: 70;
+    }
+
+    .sheet-backdrop.is-open {
+      display: flex;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 410px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-sheet);
+      border-radius: 24px;
+      padding: 18px 18px 22px;
+      box-shadow: 0 22px 48px rgba(17, 47, 37, 0.24);
+      animation: sheetSlideUp 0.2s ease;
+    }
+
+    @keyframes sheetSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .sheet-grip {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: var(--border-sheet);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sheet-heading {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink-title);
+    }
+
+    .meta-card {
+      background-color: var(--bg-screen);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .meta-key {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .meta-val {
+      color: var(--ink-dark);
+      font-weight: 800;
+      text-align: end;
+    }
+
+    .status-switcher-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .status-switcher-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .status-action-btn {
+      background-color: var(--bg-screen);
+      color: var(--ink-dark);
+      border: 1px solid var(--border-bell);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .status-action-btn:hover {
+      border-color: var(--ink-title);
+    }
+
+    .status-action-btn.is-selected {
+      background-color: var(--ink-title);
+      color: var(--ink-white);
+      border-color: var(--ink-title);
+    }
+
+    .notif-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .notif-row {
+      background-color: var(--bg-screen);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sheet-primary-btn {
+      width: 100%;
+      background-color: var(--ink-title);
+      color: var(--ink-white);
+      border: none;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sheet-primary-btn:hover {
+      background-color: #194436;
+    }
+  </style>
+
+<link rel="manifest" href="../manifest.json" />
+<meta name="theme-color" content="#0f766e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="بيتنا" />
+<link rel="apple-touch-icon" href="../icon-192.png" />
+
+</head>
+<body>
+  <main class="mobile-screen" id="warrantyRequestsScreen">
+    <div class="screen-scroll">
+      <!-- Top Header Row: Right -> "طلبات الضمان", Left -> Bell circle + "English" pill -->
+      <header class="top-header">
+        <h1 class="page-title" id="pageTitle">طلبات الضمان</h1>
+        <div class="header-left-actions">
+          <button type="button" class="bell-circle-btn" id="bellBtn" aria-label="الإشعارات">
+            <span class="bell-unread-dot" id="bellUnreadDot"></span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </button>
+          <button type="button" class="lang-pill-btn" id="langBtn">English</button>
+        </div>
+      </header>
+
+      <!-- Three Warranty Claim Cards Stack -->
+      <section class="warranty-stack" id="warrantyStack" aria-label="طلبات الضمان"></section>
+    </div>
+
+    <!-- Bottom Navigation Bar (5 Items from Right to Left in RTL) -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="شريط التنقل السفلي"></nav>
+  </main>
+
+  <!-- Toast Feedback Banner -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <!-- Warranty Claim Details & Status Sheet -->
+  <div class="sheet-backdrop" id="warrantySheet" role="dialog" aria-modal="true" aria-labelledby="warrantySheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-grip"></div>
+      <div class="sheet-header-row">
+        <h2 class="sheet-heading" id="warrantySheetTitle"></h2>
+        <span class="status-pill" id="warrantySheetPill"></span>
+      </div>
+      <div class="meta-card" id="warrantyMetaCard"></div>
+      <div class="status-switcher-label" id="statusSwitcherLabel"></div>
+      <div class="status-switcher-grid" id="statusSwitcherGrid"></div>
+      <button type="button" class="sheet-primary-btn" id="closeWarrantySheetBtn"></button>
+    </div>
+  </div>
+
+  <!-- Notifications Sheet -->
+  <div class="sheet-backdrop" id="notifSheet" role="dialog" aria-modal="true" aria-labelledby="notifSheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-grip"></div>
+      <h2 class="sheet-heading" id="notifSheetTitle" style="margin-bottom: 6px;"></h2>
+      <p class="meta-key" id="notifSheetDesc" style="margin-bottom: 12px; line-height: 1.55;"></p>
+      <div class="notif-stack" id="notifSheetList"></div>
+      <button type="button" class="sheet-primary-btn" id="closeNotifSheetBtn"></button>
+    </div>
+  </div>
+
+  <script>
+    const NAV_ICONS = {
+      home: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>`,
+      orders: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
+      providers: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
+      payouts: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>`,
+      more: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5" fill="currentColor"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor"></circle><circle cx="19" cy="12" r="1.5" fill="currentColor"></circle></svg>`
+    };
+
+    const COPY = {
+      ar: {
+        dir: "rtl",
+        langBtn: "English",
+        pageTitle: "طلبات الضمان",
+        closeBtn: "إغلاق",
+        lblCategory: "الفئة",
+        lblIssue: "وصف العطل",
+        lblRemaining: "الضمان المتبقي",
+        lblClient: "العميل",
+        lblProvider: "المزود",
+        lblStatus: "حالة الطلب",
+        statusSwitcherLabel: "تحديث حالة طلب الضمان:",
+        statusUpdatedToast: (id, label) => `تم تحديث حالة طلب الضمان ${id} إلى «${label}».`,
+        statuses: {
+          new: "جديد",
+          provider: "مع المزود",
+          resolved: "تم الحل"
+        },
+        nav: [
+          { id: "home", label: "الرئيسية", icon: "home" },
+          { id: "orders", label: "الطلبات", icon: "orders" },
+          { id: "providers", label: "المزودون", icon: "providers" },
+          { id: "payouts", label: "التحويلات", icon: "payouts" },
+          { id: "more", label: "المزيد", icon: "more" }
+        ],
+        notificationsTitle: "الإشعارات",
+        notificationsDesc: "تنبيهات طلبات الضمان الجديدة والمحدّثة في بيتنا.",
+        notificationsRows: [
+          { title: "BT-20405 — تكييف · التبريد ضعيف بعد الصيانة", meta: "جديد" },
+          { title: "BT-20398 — مكافحة حشرات · عودة الحشرات", meta: "مع المزود" },
+          { title: "BT-20390 — سباكة · تسريب بسيط", meta: "تم الحل" }
+        ],
+        navToast: (label) => `تم النقر على قسم «${label}» ضمن شريط التنقل السفلي.`
+      },
+      en: {
+        dir: "ltr",
+        langBtn: "العربية",
+        pageTitle: "Warranty Requests",
+        closeBtn: "Close",
+        lblCategory: "Category",
+        lblIssue: "Issue",
+        lblRemaining: "Warranty Left",
+        lblClient: "Client",
+        lblProvider: "Provider",
+        lblStatus: "Claim Status",
+        statusSwitcherLabel: "Update warranty claim status:",
+        statusUpdatedToast: (id, label) => `Updated warranty claim ${id} to "${label}".`,
+        statuses: {
+          new: "New",
+          provider: "With Provider",
+          resolved: "Resolved"
+        },
+        nav: [
+          { id: "home", label: "Home", icon: "home" },
+          { id: "orders", label: "Orders", icon: "orders" },
+          { id: "providers", label: "Providers", icon: "providers" },
+          { id: "payouts", label: "Payouts", icon: "payouts" },
+          { id: "more", label: "More", icon: "more" }
+        ],
+        notificationsTitle: "Notifications",
+        notificationsDesc: "Recent warranty claim alerts across Baytna.",
+        notificationsRows: [
+          { title: "BT-20405 — AC · Weak cooling after service", meta: "New" },
+          { title: "BT-20398 — Pest Control · Pests returned", meta: "With Provider" },
+          { title: "BT-20390 — Plumbing · Minor leak", meta: "Resolved" }
+        ],
+        navToast: (label) => `Tapped "${label}" in the bottom navigation bar.`
+      }
+    };
+
+    const initialClaims = [
+      {
+        orderId: "BT-20405",
+        lineAr: "تكييف · التبريد ضعيف بعد الصيانة",
+        lineEn: "AC · Weak cooling after maintenance",
+        categoryAr: "تكييف",
+        categoryEn: "AC Maintenance",
+        issueAr: "التبريد ضعيف بعد الصيانة",
+        issueEn: "Weak cooling after maintenance",
+        remainingAr: "متبقٍ 5 أيام",
+        remainingEn: "5 days left",
+        clientAr: "راشد الشامسي",
+        clientEn: "Rashid Al Shamsi",
+        providerAr: "برودة للتكييف",
+        providerEn: "Borouda AC",
+        status: "new"
+      },
+      {
+        orderId: "BT-20398",
+        lineAr: "مكافحة حشرات · عودة الحشرات",
+        lineEn: "Pest Control · Pests returned",
+        categoryAr: "مكافحة حشرات",
+        categoryEn: "Pest Control",
+        issueAr: "عودة الحشرات",
+        issueEn: "Pests returned",
+        remainingAr: "متبقٍ 120 يوماً",
+        remainingEn: "120 days left",
+        clientAr: "هند المهيري",
+        clientEn: "Hind Al Muhairi",
+        providerAr: "أمان لمكافحة الحشرات",
+        providerEn: "Aman Pest Control",
+        status: "provider"
+      },
+      {
+        orderId: "BT-20390",
+        lineAr: "سباكة · تسريب بسيط",
+        lineEn: "Plumbing · Minor leak",
+        categoryAr: "سباكة",
+        categoryEn: "Plumbing",
+        issueAr: "تسريب بسيط",
+        issueEn: "Minor leak",
+        remainingAr: null,
+        remainingEn: null,
+        clientAr: "عمر الزعابي",
+        clientEn: "Omar Al Zaabi",
+        providerAr: "أنابيب الشرق",
+        providerEn: "Eastern Pipes",
+        status: "resolved"
+      }
+    ];
+
+    const state = {
+      lang: "ar",
+      claims: initialClaims,
+      selectedOrderId: null,
+      activeNav: null,
+      hasUnreadNotif: true
+    };
+
+    let toastTimer = null;
+
+    function showToast(message) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = message;
+      el.classList.add("is-shown");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("is-shown");
+      }, 2500);
+    }
+
+    function getClaim(orderId) {
+      return state.claims.find((c) => c.orderId === orderId) || null;
+    }
+
+    function openWarrantySheet(orderId) {
+      state.selectedOrderId = orderId;
+      renderWarrantySheet();
+      document.getElementById("warrantySheet").classList.add("is-open");
+    }
+
+    function closeWarrantySheet() {
+      state.selectedOrderId = null;
+      document.getElementById("warrantySheet").classList.remove("is-open");
+    }
+
+    function openNotifSheet() {
+      const c = COPY[state.lang];
+      document.getElementById("notifSheetTitle").textContent = c.notificationsTitle;
+      document.getElementById("notifSheetDesc").textContent = c.notificationsDesc;
+      document.getElementById("closeNotifSheetBtn").textContent = c.closeBtn;
+
+      const listEl = document.getElementById("notifSheetList");
+      listEl.innerHTML = "";
+      c.notificationsRows.forEach((row) => {
+        const div = document.createElement("div");
+        div.className = "notif-row";
+        div.innerHTML = `<span>${row.title}</span><span>${row.meta}</span>`;
+        listEl.appendChild(div);
+      });
+
+      document.getElementById("notifSheet").classList.add("is-open");
+    }
+
+    function closeNotifSheet() {
+      document.getElementById("notifSheet").classList.remove("is-open");
+    }
+
+    function renderWarrantySheet() {
+      const claim = getClaim(state.selectedOrderId);
+      if (!claim) return;
+
+      const c = COPY[state.lang];
+      const isAr = state.lang === "ar";
+      const category = isAr ? claim.categoryAr : claim.categoryEn;
+      const issue = isAr ? claim.issueAr : claim.issueEn;
+      const remaining = isAr ? claim.remainingAr : claim.remainingEn;
+      const client = isAr ? claim.clientAr : claim.clientEn;
+      const provider = isAr ? claim.providerAr : claim.providerEn;
+      const statusLabel = c.statuses[claim.status];
+
+      document.getElementById("warrantySheetTitle").textContent = claim.orderId;
+      const pillEl = document.getElementById("warrantySheetPill");
+      pillEl.textContent = statusLabel;
+      pillEl.className = `status-pill ${claim.status}`;
+
+      const remainingRowHtml = remaining
+        ? `<div class="meta-row"><span class="meta-key">${c.lblRemaining}</span><span class="meta-val">${remaining}</span></div>`
+        : "";
+
+      document.getElementById("warrantyMetaCard").innerHTML = `
+        <div class="meta-row">
+          <span class="meta-key">${c.lblCategory}</span>
+          <span class="meta-val">${category}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">${c.lblIssue}</span>
+          <span class="meta-val">${issue}</span>
+        </div>
+        ${remainingRowHtml}
+        <div class="meta-row">
+          <span class="meta-key">${c.lblClient}</span>
+          <span class="meta-val">${client}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">${c.lblProvider}</span>
+          <span class="meta-val">${provider}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">${c.lblStatus}</span>
+          <span class="meta-val">${statusLabel}</span>
+        </div>
+      `;
+
+      document.getElementById("statusSwitcherLabel").textContent = c.statusSwitcherLabel;
+      document.getElementById("closeWarrantySheetBtn").textContent = c.closeBtn;
+
+      const gridEl = document.getElementById("statusSwitcherGrid");
+      gridEl.innerHTML = "";
+      ["new", "provider", "resolved"].forEach((key) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "status-action-btn" + (claim.status === key ? " is-selected" : "");
+        btn.textContent = c.statuses[key];
+        btn.addEventListener("click", () => {
+          claim.status = key;
+          renderWarrantyScreen();
+          renderWarrantySheet();
+          showToast(c.statusUpdatedToast(claim.orderId, c.statuses[key]));
+        });
+        gridEl.appendChild(btn);
+      });
+    }
+
+    function renderWarrantyScreen() {
+      const c = COPY[state.lang];
+      const isAr = state.lang === "ar";
+
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = c.dir;
+
+      document.getElementById("pageTitle").textContent = c.pageTitle;
+      document.getElementById("langBtn").textContent = c.langBtn;
+      document.getElementById("bellUnreadDot").style.display = state.hasUnreadNotif ? "block" : "none";
+
+      // 1. Three Stacked Warranty Claim Cards in exact order
+      const stackEl = document.getElementById("warrantyStack");
+      stackEl.innerHTML = "";
+      state.claims.forEach((claim) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "warranty-card";
+
+        const issueLine = isAr ? claim.lineAr : claim.lineEn;
+        const remainingLine = isAr ? claim.remainingAr : claim.remainingEn;
+        const badgeText = c.statuses[claim.status];
+
+        const remainingHtml = remainingLine
+          ? `<span class="warranty-remaining-line">${remainingLine}</span>`
+          : "";
+
+        card.innerHTML = `
+          <div class="warranty-order-code">${claim.orderId}</div>
+          <div class="warranty-body-row">
+            <div class="warranty-text-col">
+              <span class="warranty-issue-line">${issueLine}</span>
+              ${remainingHtml}
+            </div>
+            <span class="status-pill ${claim.status}">${badgeText}</span>
+          </div>
+        `;
+        card.addEventListener("click", () => openWarrantySheet(claim.orderId));
+        stackEl.appendChild(card);
+      });
+
+      // 2. Bottom Navigation Bar (5 items from right to left in RTL)
+      const navEl = document.getElementById("bottomNav");
+      navEl.innerHTML = "";
+      c.nav.forEach((tab) => {
+        const isActive = state.activeNav === tab.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-tab-btn" + (isActive ? " is-active" : "");
+        btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        btn.innerHTML = `
+          <div class="nav-icon-wrap">${NAV_ICONS[tab.icon]}</div>
+          <span>${tab.label}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.activeNav = tab.id;
+          renderWarrantyScreen();
+          showToast(c.navToast(tab.label));
+        });
+        navEl.appendChild(btn);
+      });
+    }
+
+    // Event Listeners
+    document.getElementById("langBtn").addEventListener("click", () => {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      renderWarrantyScreen();
+      if (state.selectedOrderId) {
+        renderWarrantySheet();
+      }
+      if (document.getElementById("notifSheet").classList.contains("is-open")) {
+        openNotifSheet();
+      }
+    });
+
+    document.getElementById("bellBtn").addEventListener("click", () => {
+      state.hasUnreadNotif = false;
+      renderWarrantyScreen();
+      openNotifSheet();
+    });
+
+    document.getElementById("closeWarrantySheetBtn").addEventListener("click", closeWarrantySheet);
+    document.getElementById("warrantySheet").addEventListener("click", (e) => {
+      if (e.target.id === "warrantySheet") {
+        closeWarrantySheet();
+      }
+    });
+
+    document.getElementById("closeNotifSheetBtn").addEventListener("click", closeNotifSheet);
+    document.getElementById("notifSheet").addEventListener("click", (e) => {
+      if (e.target.id === "notifSheet") {
+        closeNotifSheet();
+      }
+    });
+
+    renderWarrantyScreen();
+  </script>
+
+<script id="beitna-mobile-router">
+(function() {
+  const ROOT = "../";
+  const CURRENT = "AAA/A10.html";
+  try {
+    let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+    if (stack[stack.length - 1] !== CURRENT) {
+      stack.push(CURRENT);
+      if (stack.length > 60) stack.shift();
+      sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+    }
+    localStorage.setItem("beitna_last_page", CURRENT);
+  } catch (e) {}
+  function goTo(targetRel) {
+    try {
+      let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+      if (stack[stack.length - 1] !== targetRel) {
+        stack.push(targetRel);
+        sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+      }
+    } catch (e) {}
+    window.location.href = ROOT + targetRel;
+  }
+  function goBack() {
+    try {
+      let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+      if (stack.length > 1) {
+        stack.pop();
+        const prev = stack.pop();
+        sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+        window.location.href = ROOT + prev;
+        return;
+      }
+    } catch (e) {}
+    if (CURRENT.startsWith("AAA/")) goTo("AAA/A2.html");
+    else if (CURRENT.startsWith("CCC/")) goTo("CCC/C3.html");
+    else if (CURRENT.startsWith("SSS/")) goTo("SSS/S10.html");
+    else goTo("p2.html");
+  }
+  window.beitnaGo = goTo;
+  window.beitnaBack = goBack;
+  function mountMobileBar() {
+    if (document.getElementById("beitna-mobile-topbar")) return;
+    const style = document.createElement("style");
+    style.id = "beitna-mobile-style";
+    style.textContent = `
+      html, body { max-width: 100vw; overflow-x: hidden; padding-bottom: 68px !important; }
+      #beitna-mobile-topbar {
+        position: fixed; top: 10px; left: 10px; z-index: 99999;
+        display: flex; align-items: center; gap: 6px;
+        background: rgba(24, 24, 27, 0.88); color: #fff;
+        backdrop-filter: blur(8px); padding: 5px 8px; border-radius: 999px;
+        font-family: 'Cairo', sans-serif; font-size: 11px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+      }
+      #beitna-mobile-topbar button, #beitna-mobile-topbar select {
+        background: rgba(255,255,255,0.14); color: #fff; border: none;
+        border-radius: 999px; padding: 4px 8px; font-family: 'Cairo', sans-serif;
+        font-size: 11px; cursor: pointer; min-height: 28px;
+      }
+      #beitna-mobile-topbar select option { color: #111; background: #fff; }
+      #beitna-mobile-bottombar {
+        position: fixed; bottom: 0; left: 0; right: 0; z-index: 99998;
+        height: 54px; background: #ffffff; border-top: 1px solid #e5e7eb;
+        display: flex; justify-content: space-around; align-items: center;
+        font-family: 'Cairo', sans-serif; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+      }
+      #beitna-mobile-bottombar button {
+        flex: 1; height: 100%; border: none; background: transparent;
+        color: #4b5563; font-family: 'Cairo', sans-serif; font-size: 11px;
+        font-weight: 700; cursor: pointer; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 2px;
+      }
+      #beitna-mobile-bottombar button.active { color: #0f766e; background: rgba(15, 118, 110, 0.07); }
+    `;
+    document.head.appendChild(style);
+    const topbar = document.createElement("div");
+    topbar.id = "beitna-mobile-topbar";
+    topbar.innerHTML = `
+      <button type="button" onclick="window.beitnaBack()">↩ رجوع</button>
+      <button type="button" onclick="window.beitnaGo('p2.html')">الأدوار</button>
+      <select id="beitna-page-jump" aria-label="انتقال سريع للصفحات">
+        <option value="">انتقال...</option>
+        <optgroup label="البداية والأدوار">
+          <option value="P1.html">P1 - الرئيسية</option>
+          <option value="p2.html">p2 - اختيار الدور</option>
+        </optgroup>
+        <optgroup label="العميل (CCC)">
+          <option value="CCC/C1.html">C1 - إنشاء حساب</option>
+          <option value="CCC/C2.html">C2 - تسجيل الدخول</option>
+          <option value="CCC/C3.html">C3 - نوع الحجز</option>
+          <option value="CCC/C4.html">C4 - ماذا تحتاج (1/5)</option>
+          <option value="CCC/C5.html">C5 - اختر المزود (2/5)</option>
+          <option value="CCC/C6.html">C6 - لا يوجد مزودون</option>
+          <option value="CCC/C7.html">C7 - الموعد والموقع</option>
+          <option value="CCC/C8.html">C8 - الدفع (4/5)</option>
+          <option value="CCC/C9.html">C9 - فشل الدفع</option>
+          <option value="CCC/C10.html">C10 - تأكيد الحجز</option>
+          <option value="CCC/C11.html">C11 - حجوزاتي</option>
+          <option value="CCC/C12.html">C12 - متابعة الحجز</option>
+          <option value="CCC/C13.html">C13 - إلغاء الحجز</option>
+          <option value="CCC/C14.html">C14 - ورقة الإتمام</option>
+          <option value="CCC/C15.html">C15 - تأكيد الاكتمال</option>
+          <option value="CCC/C16.html">C16 - التقييم</option>
+          <option value="CCC/C17.html">C17 - طلب ضمان</option>
+          <option value="CCC/C18.html">C18 - حسابي</option>
+          <option value="CCC/C19.html">C19 - الإشعارات</option>
+        </optgroup>
+        <optgroup label="مزود الخدمة (SSS)">
+          <option value="SSS/S1.html">S1 - ابدأ كمزود</option>
+          <option value="SSS/S2.html">S2 - دخول المزود</option>
+          <option value="SSS/S3.html">S3 - بيانات الشركة</option>
+          <option value="SSS/S4.html">S4 - الرخصة التجارية</option>
+          <option value="SSS/S5.html">S5 - الحساب البنكي</option>
+          <option value="SSS/S6.html">S6 - التخصصات</option>
+          <option value="SSS/S7.html">S7 - الاتفاقية (6/6)</option>
+          <option value="SSS/S8.html">S8 - قيد المراجعة</option>
+          <option value="SSS/S9.html">S9 - لم يُعتمد بعد</option>
+          <option value="SSS/S10.html">S10 - الطلبات</option>
+          <option value="SSS/S11.html">S11 - طلب مستعجل</option>
+          <option value="SSS/S12.html">S12 - تفاصيل طلب</option>
+          <option value="SSS/S13.html">S13 - خدماتي وأسعاري</option>
+          <option value="SSS/S14.html">S14 - رصيدي</option>
+          <option value="SSS/S15.html">S15 - الإشعارات</option>
+          <option value="SSS/S16.html">S16 - حسابي</option>
+        </optgroup>
+        <optgroup label="الأدمن (AAA)">
+          <option value="AAA/A1.html">A1 - دخول الأدمن</option>
+          <option value="AAA/A2.html">A2 - نظرة عامة</option>
+          <option value="AAA/A3.html">A3 - الطلبات</option>
+          <option value="AAA/A4.html">A4 - المزودون</option>
+          <option value="AAA/A5.html">A5 - مراجعة رخصة</option>
+          <option value="AAA/A6.html">A6 - أوراق الإتمام</option>
+          <option value="AAA/A7.html">A7 - تفاصيل ورقة إتمام</option>
+          <option value="AAA/A8.html">A8 - التحويلات</option>
+          <option value="AAA/A9.html">A9 - تحويل لمزود</option>
+          <option value="AAA/A10.html">A10 - طلبات الضمان</option>
+          <option value="AAA/A11.html">A11 - الكتالوج</option>
+          <option value="AAA/A12.html">A12 - الإعدادات</option>
+          <option value="AAA/A13.html">A13 - التنبيهات</option>
+          <option value="AAA/A14.html">A14 - المزيد</option>
+        </optgroup>
+      </select>
+    `;
+    document.body.appendChild(topbar);
+    const sel = document.getElementById("beitna-page-jump");
+    sel.value = CURRENT;
+    sel.addEventListener("change", function() { if (this.value) goTo(this.value); });
+    const bottombar = document.createElement("nav");
+    bottombar.id = "beitna-mobile-bottombar";
+    let tabs = [];
+    if (CURRENT.startsWith("CCC/")) {
+      tabs = [
+        { label: "الرئيسية", target: "P1.html" },
+        { label: "احجز", target: "CCC/C3.html" },
+        { label: "حجوزاتي", target: "CCC/C11.html" },
+        { label: "الإشعارات", target: "CCC/C19.html" },
+        { label: "حسابي", target: "CCC/C18.html" }
+      ];
+    } else if (CURRENT.startsWith("SSS/")) {
+      tabs = [
+        { label: "الطلبات", target: "SSS/S10.html" },
+        { label: "خدماتي", target: "SSS/S13.html" },
+        { label: "رصيدي", target: "SSS/S14.html" },
+        { label: "الإشعارات", target: "SSS/S15.html" },
+        { label: "حسابي", target: "SSS/S16.html" }
+      ];
+    } else if (CURRENT.startsWith("AAA/")) {
+      tabs = [
+        { label: "نظرة عامة", target: "AAA/A2.html" },
+        { label: "الطلبات", target: "AAA/A3.html" },
+        { label: "المزودون", target: "AAA/A4.html" },
+        { label: "التحويلات", target: "AAA/A8.html" },
+        { label: "المزيد", target: "AAA/A14.html" }
+      ];
+    } else {
+      tabs = [
+        { label: "الخدمات", target: "P1.html" },
+        { label: "اختيار الدور", target: "p2.html" },
+        { label: "العميل", target: "CCC/C3.html" },
+        { label: "المزود", target: "SSS/S1.html" },
+        { label: "الأدمن", target: "AAA/A1.html" }
+      ];
+    }
+    tabs.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = t.label;
+      if (CURRENT === t.target) btn.classList.add("active");
+      btn.addEventListener("click", () => goTo(t.target));
+      bottombar.appendChild(btn);
+    });
+    document.body.appendChild(bottombar);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountMobileBar);
+  } else {
+    mountMobileBar();
+  }
+})();
+</script>
+
+
+<script id="beitna-pwa-register">
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("../sw.js").catch(function () {});
+  });
+}
+</script>
+
+</body>
+</html>

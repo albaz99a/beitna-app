@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>لم تتم عملية الدفع - شاشة تفاعلية</title>
+    <!-- استيراد خط Tajawal و Cairo للغة العربية و Inter للإنجليزية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: {
+                            bg: '#FAF6EE',
+                            card: '#FCF9F2',
+                            border: '#E8E0D5',
+                            taupe: '#B8A99A',
+                            darkBorder: '#9C8E7E',
+                        },
+                        blush: {
+                            bg: '#F6D4D2',
+                            icon: '#7A1C1C',
+                        },
+                        amberBtn: {
+                            DEFAULT: '#EAA229',
+                            hover: '#DF941B',
+                            active: '#D18712',
+                        },
+                        ink: {
+                            primary: '#231F1B',
+                            secondary: '#7A7267',
+                        }
+                    },
+                    fontFamily: {
+                        arabic: ['Tajawal', 'sans-serif'],
+                        english: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تخصيص الخطوط والحركات الانتقالية الناعمة */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #EFECE6;
+            color: #231F1B;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html[lang="en"] body {
+            font-family: 'Inter', sans-serif;
+        }
+        @keyframes pulseSubtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-badge {
+            animation: pulseSubtle 3s ease-in-out infinite;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+
+<link rel="manifest" href="../manifest.json" />
+<meta name="theme-color" content="#0f766e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="بيتنا" />
+<link rel="apple-touch-icon" href="../icon-192.png" />
+
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4 selection:bg-[#EAA229]/30">
+
+    <!-- حاوية الهاتف المحمول المتجاوبة -->
+    <main id="appContainer" class="relative w-full max-w-[400px] min-h-screen sm:min-h-[780px] sm:h-[812px] bg-[#FAF6EE] sm:rounded-[36px] sm:shadow-[0_20px_50px_rgba(35,31,27,0.12)] sm:border sm:border-[#E8E0D5] flex flex-col justify-between px-6 pt-7 pb-8 overflow-hidden transition-all duration-300">
+
+        <!-- الشريط العلوي (زر العودة وزر تغيير اللغة) -->
+        <header class="flex items-center justify-between w-full z-10" dir="ltr">
+            <!-- زر تبديل اللغة (يسار الشاشة بصرياً كما في الصورة) -->
+            <button id="langToggleBtn" type="button"
+                class="px-5 py-2 rounded-full border border-[#B8A99A] bg-[#FCF9F2]/60 hover:bg-[#FCF9F2] active:scale-95 text-[#231F1B] text-[14px] font-bold tracking-wide transition-all duration-200 cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                English
+            </button>
+
+            <!-- زر العودة الدائري (يمين الشاشة بصرياً كما في الصورة) -->
+            <button id="backBtn" type="button" aria-label="العودة"
+                class="w-10 h-10 rounded-full border border-[#B8A99A] bg-[#FCF9F2]/60 hover:bg-[#FCF9F2] active:scale-95 flex items-center justify-center text-[#231F1B] transition-all duration-200 cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                <!-- أيقونة السهم لليمين -->
+                <svg id="backChevron" class="w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </header>
+
+        <!-- القسم الأوسط: أيقونة التحذير والعناوين -->
+        <section id="statusSection" class="flex flex-col items-center text-center my-auto px-2 fade-in">
+            <!-- الدائرة الوردية مع مثلث التحذير -->
+            <div id="statusBadge" class="w-[88px] h-[88px] rounded-full bg-[#F6D4D2] flex items-center justify-center mb-6 animate-badge shadow-[0_6px_20px_rgba(246,212,210,0.55)] transition-colors duration-300">
+                <svg id="statusIcon" class="w-10 h-10 text-[#7A1C1C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </div>
+
+            <!-- العنوان الرئيسي -->
+            <h1 id="mainHeading" class="text-[24px] sm:text-[26px] font-extrabold text-[#231F1B] leading-snug mb-2.5 tracking-tight">
+                لم تتم عملية الدفع
+            </h1>
+
+            <!-- النص الفرعي -->
+            <p id="subHeading" class="text-[14.5px] sm:text-[15px] font-normal text-[#7A7267] leading-relaxed max-w-[300px]">
+                لم يُخصم أي مبلغ من بطاقتك، وحجزك محفوظ.
+            </p>
+        </section>
+
+        <!-- القسم السفلي: بطاقة الأسباب المحتملة والأزرار -->
+        <section class="w-full flex flex-col gap-3.5 z-10">
+            <!-- بطاقة الأسباب المحتملة -->
+            <div id="reasonsCard" class="w-full rounded-[16px] bg-[#FCF9F2] border border-[#E8E0D5] px-5 py-4 shadow-[0_2px_10px_rgba(35,31,27,0.02)] transition-all duration-300">
+                <h2 id="reasonsTitle" class="text-[14.5px] font-bold text-[#231F1B] mb-1.5">
+                    الأسباب المحتملة
+                </h2>
+                <p id="reasonsBody" class="text-[13px] font-normal text-[#7A7267] leading-[1.65]">
+                    رصيد غير كافٍ، أو بيانات بطاقة غير صحيحة، أو رفض من البنك.
+                </p>
+            </div>
+
+            <!-- زر الإجراء الأساسي: إعادة المحاولة -->
+            <button id="retryBtn" type="button"
+                class="w-full h-[52px] rounded-[14px] bg-[#EAA229] hover:bg-[#DF941B] active:scale-[0.99] text-[#231F1B] font-bold text-[15.5px] flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(234,162,41,0.28)] transition-all duration-200 cursor-pointer mt-1">
+                <span id="retryBtnText">إعادة المحاولة</span>
+                <!-- مؤشر التحميل (مخفي افتراضياً) -->
+                <svg id="retrySpinner" class="hidden w-5 h-5 animate-spin text-[#231F1B]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                    <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </button>
+
+            <!-- زر الإجراء الثانوي: إلغاء والعودة للرئيسية -->
+            <button id="cancelBtn" type="button"
+                class="w-full h-[52px] rounded-[14px] bg-[#FCF9F2]/50 hover:bg-[#FCF9F2] active:scale-[0.99] border border-[#9C8E7E] text-[#231F1B] font-bold text-[15px] flex items-center justify-center transition-all duration-200 cursor-pointer">
+                <span id="cancelBtnText">إلغاء والعودة للرئيسية</span>
+            </button>
+        </section>
+
+        <!-- نافذة منبثقة تفاعلية (Modal) لمحاكاة إعادة المحاولة أو تأكيد الإلغاء -->
+        <div id="interactiveModal" class="hidden absolute inset-0 bg-[#231F1B]/45 backdrop-blur-[2px] z-30 flex items-end sm:items-center justify-center p-4 transition-opacity duration-200">
+            <div class="w-full bg-[#FCF9F2] border border-[#E8E0D5] rounded-[24px] p-6 shadow-2xl fade-in">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 id="modalTitle" class="text-[18px] font-extrabold text-[#231F1B]">تأكيد المحاولة</h3>
+                    <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-[#FAF6EE] border border-[#E8E0D5] flex items-center justify-center text-[#7A7267] hover:text-[#231F1B] cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+                <p id="modalDesc" class="text-[14px] text-[#7A7267] leading-relaxed mb-5">
+                    اختر نتيجة محاكاة الدفع لاختبار تفاعل الواجهة:
+                </p>
+
+                <!-- خيارات المحاكاة عند الضغط على إعادة المحاولة -->
+                <div id="retryOptions" class="flex flex-col gap-2.5">
+                    <button id="simulateSuccessBtn" type="button"
+                        class="w-full py-3 px-4 rounded-[12px] bg-[#2D6A4F] hover:bg-[#24553F] text-white font-bold text-[14px] flex items-center justify-between transition cursor-pointer">
+                        <span id="simSuccessLabel">محاكاة نجاح الدفع (بطاقة بديلة)</span>
+                        <span>✓</span>
+                    </button>
+                    <button id="simulateFailBtn" type="button"
+                        class="w-full py-3 px-4 rounded-[12px] bg-[#FAF6EE] hover:bg-[#F3ECE0] border border-[#D5C9B8] text-[#231F1B] font-bold text-[14px] flex items-center justify-between transition cursor-pointer">
+                        <span id="simFailLabel">محاكاة فشل الدفع مجدداً</span>
+                        <span>!</span>
+                    </button>
+                </div>
+
+                <!-- خيارات التأكيد عند الضغط على إلغاء والعودة -->
+                <div id="cancelOptions" class="hidden flex-col gap-2.5">
+                    <button id="confirmCancelBtn" type="button"
+                        class="w-full py-3 px-4 rounded-[12px] bg-[#7A1C1C] hover:bg-[#631616] text-white font-bold text-[14px] transition cursor-pointer">
+                        <span id="confirmCancelLabel">نعم، إلغاء والعودة للرئيسية</span>
+                    </button>
+                    <button id="keepBookingBtn" type="button"
+                        class="w-full py-3 px-4 rounded-[12px] bg-[#FAF6EE] hover:bg-[#F3ECE0] border border-[#D5C9B8] text-[#231F1B] font-bold text-[14px] transition cursor-pointer">
+                        <span id="keepBookingLabel">البقاء في هذه الصفحة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- إشعار عائم (Toast) للتنبيهات السريعة -->
+        <div id="toastNotification" class="pointer-events-none opacity-0 translate-y-3 absolute bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-[340px] bg-[#231F1B] text-[#FAF6EE] text-[13px] font-medium px-4 py-3 rounded-[14px] shadow-lg flex items-center justify-between gap-2 z-40 transition-all duration-300">
+            <span id="toastMessage">تم تحديث الحالة</span>
+            <button id="resetDemoBtn" type="button" class="pointer-events-auto hidden text-[#EAA229] font-bold underline text-[12px] shrink-0 cursor-pointer">
+                إعادة ضبط
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // قاموس النصوص للغتين العربية والإنجليزية
+        const translations = {
+            ar: {
+                dir: 'rtl',
+                langToggle: 'English',
+                headingFailed: 'لم تتم عملية الدفع',
+                subFailed: 'لم يُخصم أي مبلغ من بطاقتك، وحجزك محفوظ.',
+                headingSuccess: 'تمت عملية الدفع بنجاح!',
+                subSuccess: 'تم تأكيد حجزك وإرسال تفاصيل الإيصال إلى بريدك.',
+                reasonsTitle: 'الأسباب المحتملة',
+                reasonsBody: 'رصيد غير كافٍ، أو بيانات بطاقة غير صحيحة، أو رفض من البنك.',
+                successCardTitle: 'تفاصيل العملية',
+                successCardBody: 'رقم المرجع: #BK-84920 • المبلغ المدفوع: 450.00 ر.س',
+                retryBtn: 'إعادة المحاولة',
+                retryingBtn: 'جاري التحقق...',
+                cancelBtn: 'إلغاء والعودة للرئيسية',
+                backHomeBtn: 'العودة للرئيسية',
+                modalRetryTitle: 'إعادة محاولة الدفع',
+                modalRetryDesc: 'بطاقة •••• 4829 — اختر نتيجة المحاكاة لتجربة التفاعل:',
+                simSuccessLabel: 'محاكاة نجاح الدفع الآن',
+                simFailLabel: 'محاكاة رفض البنك مجدداً',
+                modalCancelTitle: 'إلغاء عملية الدفع؟',
+                modalCancelDesc: 'سيتم إلغاء جلسة الدفع الحالية والعودة إلى الصفحة الرئيسية.',
+                confirmCancelLabel: 'نعم، العودة للرئيسية',
+                keepBookingLabel: 'تراجع',
+                toastHome: 'تم التوجيه إلى الصفحة الرئيسية بنجاح.',
+                toastRetriedFail: 'تعذّر إتمام الدفع مجدداً من قِبل البنك.',
+                toastReset: 'تمت إعادة الشاشة لحالة فشل الدفع.',
+                resetLabel: 'إعادة ضبط'
+            },
+            en: {
+                dir: 'ltr',
+                langToggle: 'العربية',
+                headingFailed: 'Payment Failed',
+                subFailed: 'No amount was deducted from your card, and your booking is saved.',
+                headingSuccess: 'Payment Successful!',
+                subSuccess: 'Your booking is confirmed and receipt details have been sent.',
+                reasonsTitle: 'Possible Reasons',
+                reasonsBody: 'Insufficient funds, incorrect card details, or declined by your bank.',
+                successCardTitle: 'Transaction Details',
+                successCardBody: 'Reference: #BK-84920 • Amount Paid: SAR 450.00',
+                retryBtn: 'Try Again',
+                retryingBtn: 'Processing...',
+                cancelBtn: 'Cancel and Return to Home',
+                backHomeBtn: 'Return to Home',
+                modalRetryTitle: 'Retry Payment',
+                modalRetryDesc: 'Card •••• 4829 — Choose a simulation outcome:',
+                simSuccessLabel: 'Simulate Successful Payment',
+                simFailLabel: 'Simulate Bank Decline Again',
+                modalCancelTitle: 'Cancel Payment?',
+                modalCancelDesc: 'Your current payment session will be closed and you will return home.',
+                confirmCancelLabel: 'Yes, Return to Home',
+                keepBookingLabel: 'Stay on Page',
+                toastHome: 'Navigated to the Home screen.',
+                toastRetriedFail: 'Payment was declined again by the bank.',
+                toastReset: 'Screen reset to Payment Failed state.',
+                resetLabel: 'Reset'
+            }
+        };
+
+        // حالة التطبيق الحالية
+        let currentLang = 'ar';
+        let paymentState = 'failed'; // 'failed' | 'success'
+        let toastTimeout = null;
+
+        // عناصر واجهة المستخدم
+        const htmlEl = document.documentElement;
+        const langToggleBtn = document.getElementById('langToggleBtn');
+        const backBtn = document.getElementById('backBtn');
+        const backChevron = document.getElementById('backChevron');
+
+        const statusSection = document.getElementById('statusSection');
+        const statusBadge = document.getElementById('statusBadge');
+        const statusIcon = document.getElementById('statusIcon');
+        const mainHeading = document.getElementById('mainHeading');
+        const subHeading = document.getElementById('subHeading');
+
+        const reasonsCard = document.getElementById('reasonsCard');
+        const reasonsTitle = document.getElementById('reasonsTitle');
+        const reasonsBody = document.getElementById('reasonsBody');
+
+        const retryBtn = document.getElementById('retryBtn');
+        const retryBtnText = document.getElementById('retryBtnText');
+        const retrySpinner = document.getElementById('retrySpinner');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const cancelBtnText = document.getElementById('cancelBtnText');
+
+        const interactiveModal = document.getElementById('interactiveModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const retryOptions = document.getElementById('retryOptions');
+        const cancelOptions = document.getElementById('cancelOptions');
+
+        const simulateSuccessBtn = document.getElementById('simulateSuccessBtn');
+        const simulateFailBtn = document.getElementById('simulateFailBtn');
+        const simSuccessLabel = document.getElementById('simSuccessLabel');
+        const simFailLabel = document.getElementById('simFailLabel');
+
+        const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+        const keepBookingBtn = document.getElementById('keepBookingBtn');
+        const confirmCancelLabel = document.getElementById('confirmCancelLabel');
+        const keepBookingLabel = document.getElementById('keepBookingLabel');
+
+        const toastNotification = document.getElementById('toastNotification');
+        const toastMessage = document.getElementById('toastMessage');
+        const resetDemoBtn = document.getElementById('resetDemoBtn');
+
+        // تحديث النصوص والاتجاه حسب اللغة المختارة
+        function renderUI() {
+            const t = translations[currentLang];
+            htmlEl.setAttribute('lang', currentLang);
+            htmlEl.setAttribute('dir', t.dir);
+
+            langToggleBtn.textContent = t.langToggle;
+            // تدوير سهم العودة في الشريط العلوي ليتناسب مع اتجاه اللغة
+            backChevron.style.transform = currentLang === 'ar' ? 'rotate(0deg)' : 'rotate(180deg)';
+
+            if (paymentState === 'failed') {
+                statusBadge.className = 'w-[88px] h-[88px] rounded-full bg-[#F6D4D2] flex items-center justify-center mb-6 animate-badge shadow-[0_6px_20px_rgba(246,212,210,0.55)] transition-colors duration-300';
+                statusIcon.className = 'w-10 h-10 text-[#7A1C1C]';
+                statusIcon.innerHTML = `
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                `;
+                mainHeading.textContent = t.headingFailed;
+                subHeading.textContent = t.subFailed;
+
+                reasonsTitle.textContent = t.reasonsTitle;
+                reasonsBody.textContent = t.reasonsBody;
+
+                retryBtn.classList.remove('hidden');
+                retryBtnText.textContent = t.retryBtn;
+                cancelBtnText.textContent = t.cancelBtn;
+            } else {
+                // حالة نجاح الدفع بعد المحاكاة
+                statusBadge.className = 'w-[88px] h-[88px] rounded-full bg-[#D8F3DC] flex items-center justify-center mb-6 animate-badge shadow-[0_6px_20px_rgba(216,243,220,0.65)] transition-colors duration-300';
+                statusIcon.className = 'w-10 h-10 text-[#1B4332]';
+                statusIcon.innerHTML = `
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                `;
+                mainHeading.textContent = t.headingSuccess;
+                subHeading.textContent = t.subSuccess;
+
+                reasonsTitle.textContent = t.successCardTitle;
+                reasonsBody.textContent = t.successCardBody;
+
+                retryBtn.classList.add('hidden');
+                cancelBtnText.textContent = t.backHomeBtn;
+            }
+
+            // تحديث نصوص النافذة المنبثقة
+            simSuccessLabel.textContent = t.simSuccessLabel;
+            simFailLabel.textContent = t.simFailLabel;
+            confirmCancelLabel.textContent = t.confirmCancelLabel;
+            keepBookingLabel.textContent = t.keepBookingLabel;
+            resetDemoBtn.textContent = t.resetLabel;
+        }
+
+        // إظهار إشعار Toast
+        function showToast(message, showReset = false) {
+            clearTimeout(toastTimeout);
+            toastMessage.textContent = message;
+            if (showReset) {
+                resetDemoBtn.classList.remove('hidden');
+            } else {
+                resetDemoBtn.classList.add('hidden');
+            }
+            toastNotification.classList.remove('opacity-0', 'translate-y-3');
+            toastNotification.classList.add('opacity-100', 'translate-y-0');
+
+            toastTimeout = setTimeout(() => {
+                toastNotification.classList.remove('opacity-100', 'translate-y-0');
+                toastNotification.classList.add('opacity-0', 'translate-y-3');
+            }, 4000);
+        }
+
+        // فتح النافذة المنبثقة
+        function openModal(type) {
+            const t = translations[currentLang];
+            if (type === 'retry') {
+                modalTitle.textContent = t.modalRetryTitle;
+                modalDesc.textContent = t.modalRetryDesc;
+                retryOptions.classList.remove('hidden');
+                retryOptions.classList.add('flex');
+                cancelOptions.classList.add('hidden');
+                cancelOptions.classList.remove('flex');
+            } else {
+                modalTitle.textContent = t.modalCancelTitle;
+                modalDesc.textContent = t.modalCancelDesc;
+                cancelOptions.classList.remove('hidden');
+                cancelOptions.classList.add('flex');
+                retryOptions.classList.add('hidden');
+                retryOptions.classList.remove('flex');
+            }
+            interactiveModal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            interactiveModal.classList.add('hidden');
+        }
+
+        // محاكاة عملية التحميل عند الضغط على زر إعادة المحاولة
+        function triggerLoading(callback) {
+            const t = translations[currentLang];
+            retryBtn.disabled = true;
+            retryBtnText.textContent = t.retryingBtn;
+            retrySpinner.classList.remove('hidden');
+
+            setTimeout(() => {
+                retryBtn.disabled = false;
+                retrySpinner.classList.add('hidden');
+                retryBtnText.textContent = t.retryBtn;
+                callback();
+            }, 850);
+        }
+
+        // مستمعات الأحداث
+        langToggleBtn.addEventListener('click', () => {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            renderUI();
+        });
+
+        retryBtn.addEventListener('click', () => {
+            openModal('retry');
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            if (paymentState === 'success') {
+                showToast(translations[currentLang].toastHome, true);
+            } else {
+                openModal('cancel');
+            }
+        });
+
+        backBtn.addEventListener('click', () => {
+            openModal('cancel');
+        });
+
+        closeModalBtn.addEventListener('click', closeModal);
+        keepBookingBtn.addEventListener('click', closeModal);
+
+        interactiveModal.addEventListener('click', (e) => {
+            if (e.target === interactiveModal) closeModal();
+        });
+
+        // محاكاة نجاح الدفع
+        simulateSuccessBtn.addEventListener('click', () => {
+            closeModal();
+            triggerLoading(() => {
+                paymentState = 'success';
+                statusSection.classList.remove('fade-in');
+                void statusSection.offsetWidth;
+                statusSection.classList.add('fade-in');
+                renderUI();
+                showToast(translations[currentLang].headingSuccess, true);
+            });
+        });
+
+        // محاكاة فشل الدفع مجدداً
+        simulateFailBtn.addEventListener('click', () => {
+            closeModal();
+            triggerLoading(() => {
+                paymentState = 'failed';
+                statusSection.classList.remove('fade-in');
+                void statusSection.offsetWidth;
+                statusSection.classList.add('fade-in');
+                renderUI();
+                showToast(translations[currentLang].toastRetriedFail, false);
+            });
+        });
+
+        // تأكيد العودة للرئيسية
+        confirmCancelBtn.addEventListener('click', () => {
+            closeModal();
+            showToast(translations[currentLang].toastHome, true);
+        });
+
+        // إعادة ضبط الشاشة للحالة الأصلية
+        resetDemoBtn.addEventListener('click', () => {
+            paymentState = 'failed';
+            renderUI();
+            showToast(translations[currentLang].toastReset, false);
+        });
+
+        // التهيئة الأولية
+        renderUI();
+    </script>
+
+<script id="beitna-mobile-router">
+(function() {
+  const ROOT = "../";
+  const CURRENT = "CCC/C9.html";
+  try {
+    let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+    if (stack[stack.length - 1] !== CURRENT) {
+      stack.push(CURRENT);
+      if (stack.length > 60) stack.shift();
+      sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+    }
+    localStorage.setItem("beitna_last_page", CURRENT);
+  } catch (e) {}
+  function goTo(targetRel) {
+    try {
+      let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+      if (stack[stack.length - 1] !== targetRel) {
+        stack.push(targetRel);
+        sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+      }
+    } catch (e) {}
+    window.location.href = ROOT + targetRel;
+  }
+  function goBack() {
+    try {
+      let stack = JSON.parse(sessionStorage.getItem("beitna_nav_stack") || "[]");
+      if (stack.length > 1) {
+        stack.pop();
+        const prev = stack.pop();
+        sessionStorage.setItem("beitna_nav_stack", JSON.stringify(stack));
+        window.location.href = ROOT + prev;
+        return;
+      }
+    } catch (e) {}
+    if (CURRENT.startsWith("AAA/")) goTo("AAA/A2.html");
+    else if (CURRENT.startsWith("CCC/")) goTo("CCC/C3.html");
+    else if (CURRENT.startsWith("SSS/")) goTo("SSS/S10.html");
+    else goTo("p2.html");
+  }
+  window.beitnaGo = goTo;
+  window.beitnaBack = goBack;
+  function mountMobileBar() {
+    if (document.getElementById("beitna-mobile-topbar")) return;
+    const style = document.createElement("style");
+    style.id = "beitna-mobile-style";
+    style.textContent = `
+      html, body { max-width: 100vw; overflow-x: hidden; padding-bottom: 68px !important; }
+      #beitna-mobile-topbar {
+        position: fixed; top: 10px; left: 10px; z-index: 99999;
+        display: flex; align-items: center; gap: 6px;
+        background: rgba(24, 24, 27, 0.88); color: #fff;
+        backdrop-filter: blur(8px); padding: 5px 8px; border-radius: 999px;
+        font-family: 'Cairo', sans-serif; font-size: 11px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+      }
+      #beitna-mobile-topbar button, #beitna-mobile-topbar select {
+        background: rgba(255,255,255,0.14); color: #fff; border: none;
+        border-radius: 999px; padding: 4px 8px; font-family: 'Cairo', sans-serif;
+        font-size: 11px; cursor: pointer; min-height: 28px;
+      }
+      #beitna-mobile-topbar select option { color: #111; background: #fff; }
+      #beitna-mobile-bottombar {
+        position: fixed; bottom: 0; left: 0; right: 0; z-index: 99998;
+        height: 54px; background: #ffffff; border-top: 1px solid #e5e7eb;
+        display: flex; justify-content: space-around; align-items: center;
+        font-family: 'Cairo', sans-serif; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+      }
+      #beitna-mobile-bottombar button {
+        flex: 1; height: 100%; border: none; background: transparent;
+        color: #4b5563; font-family: 'Cairo', sans-serif; font-size: 11px;
+        font-weight: 700; cursor: pointer; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 2px;
+      }
+      #beitna-mobile-bottombar button.active { color: #0f766e; background: rgba(15, 118, 110, 0.07); }
+    `;
+    document.head.appendChild(style);
+    const topbar = document.createElement("div");
+    topbar.id = "beitna-mobile-topbar";
+    topbar.innerHTML = `
+      <button type="button" onclick="window.beitnaBack()">↩ رجوع</button>
+      <button type="button" onclick="window.beitnaGo('p2.html')">الأدوار</button>
+      <select id="beitna-page-jump" aria-label="انتقال سريع للصفحات">
+        <option value="">انتقال...</option>
+        <optgroup label="البداية والأدوار">
+          <option value="P1.html">P1 - الرئيسية</option>
+          <option value="p2.html">p2 - اختيار الدور</option>
+        </optgroup>
+        <optgroup label="العميل (CCC)">
+          <option value="CCC/C1.html">C1 - إنشاء حساب</option>
+          <option value="CCC/C2.html">C2 - تسجيل الدخول</option>
+          <option value="CCC/C3.html">C3 - نوع الحجز</option>
+          <option value="CCC/C4.html">C4 - ماذا تحتاج (1/5)</option>
+          <option value="CCC/C5.html">C5 - اختر المزود (2/5)</option>
+          <option value="CCC/C6.html">C6 - لا يوجد مزودون</option>
+          <option value="CCC/C7.html">C7 - الموعد والموقع</option>
+          <option value="CCC/C8.html">C8 - الدفع (4/5)</option>
+          <option value="CCC/C9.html">C9 - فشل الدفع</option>
+          <option value="CCC/C10.html">C10 - تأكيد الحجز</option>
+          <option value="CCC/C11.html">C11 - حجوزاتي</option>
+          <option value="CCC/C12.html">C12 - متابعة الحجز</option>
+          <option value="CCC/C13.html">C13 - إلغاء الحجز</option>
+          <option value="CCC/C14.html">C14 - ورقة الإتمام</option>
+          <option value="CCC/C15.html">C15 - تأكيد الاكتمال</option>
+          <option value="CCC/C16.html">C16 - التقييم</option>
+          <option value="CCC/C17.html">C17 - طلب ضمان</option>
+          <option value="CCC/C18.html">C18 - حسابي</option>
+          <option value="CCC/C19.html">C19 - الإشعارات</option>
+        </optgroup>
+        <optgroup label="مزود الخدمة (SSS)">
+          <option value="SSS/S1.html">S1 - ابدأ كمزود</option>
+          <option value="SSS/S2.html">S2 - دخول المزود</option>
+          <option value="SSS/S3.html">S3 - بيانات الشركة</option>
+          <option value="SSS/S4.html">S4 - الرخصة التجارية</option>
+          <option value="SSS/S5.html">S5 - الحساب البنكي</option>
+          <option value="SSS/S6.html">S6 - التخصصات</option>
+          <option value="SSS/S7.html">S7 - الاتفاقية (6/6)</option>
+          <option value="SSS/S8.html">S8 - قيد المراجعة</option>
+          <option value="SSS/S9.html">S9 - لم يُعتمد بعد</option>
+          <option value="SSS/S10.html">S10 - الطلبات</option>
+          <option value="SSS/S11.html">S11 - طلب مستعجل</option>
+          <option value="SSS/S12.html">S12 - تفاصيل طلب</option>
+          <option value="SSS/S13.html">S13 - خدماتي وأسعاري</option>
+          <option value="SSS/S14.html">S14 - رصيدي</option>
+          <option value="SSS/S15.html">S15 - الإشعارات</option>
+          <option value="SSS/S16.html">S16 - حسابي</option>
+        </optgroup>
+        <optgroup label="الأدمن (AAA)">
+          <option value="AAA/A1.html">A1 - دخول الأدمن</option>
+          <option value="AAA/A2.html">A2 - نظرة عامة</option>
+          <option value="AAA/A3.html">A3 - الطلبات</option>
+          <option value="AAA/A4.html">A4 - المزودون</option>
+          <option value="AAA/A5.html">A5 - مراجعة رخصة</option>
+          <option value="AAA/A6.html">A6 - أوراق الإتمام</option>
+          <option value="AAA/A7.html">A7 - تفاصيل ورقة إتمام</option>
+          <option value="AAA/A8.html">A8 - التحويلات</option>
+          <option value="AAA/A9.html">A9 - تحويل لمزود</option>
+          <option value="AAA/A10.html">A10 - طلبات الضمان</option>
+          <option value="AAA/A11.html">A11 - الكتالوج</option>
+          <option value="AAA/A12.html">A12 - الإعدادات</option>
+          <option value="AAA/A13.html">A13 - التنبيهات</option>
+          <option value="AAA/A14.html">A14 - المزيد</option>
+        </optgroup>
+      </select>
+    `;
+    document.body.appendChild(topbar);
+    const sel = document.getElementById("beitna-page-jump");
+    sel.value = CURRENT;
+    sel.addEventListener("change", function() { if (this.value) goTo(this.value); });
+    const bottombar = document.createElement("nav");
+    bottombar.id = "beitna-mobile-bottombar";
+    let tabs = [];
+    if (CURRENT.startsWith("CCC/")) {
+      tabs = [
+        { label: "الرئيسية", target: "P1.html" },
+        { label: "احجز", target: "CCC/C3.html" },
+        { label: "حجوزاتي", target: "CCC/C11.html" },
+        { label: "الإشعارات", target: "CCC/C19.html" },
+        { label: "حسابي", target: "CCC/C18.html" }
+      ];
+    } else if (CURRENT.startsWith("SSS/")) {
+      tabs = [
+        { label: "الطلبات", target: "SSS/S10.html" },
+        { label: "خدماتي", target: "SSS/S13.html" },
+        { label: "رصيدي", target: "SSS/S14.html" },
+        { label: "الإشعارات", target: "SSS/S15.html" },
+        { label: "حسابي", target: "SSS/S16.html" }
+      ];
+    } else if (CURRENT.startsWith("AAA/")) {
+      tabs = [
+        { label: "نظرة عامة", target: "AAA/A2.html" },
+        { label: "الطلبات", target: "AAA/A3.html" },
+        { label: "المزودون", target: "AAA/A4.html" },
+        { label: "التحويلات", target: "AAA/A8.html" },
+        { label: "المزيد", target: "AAA/A14.html" }
+      ];
+    } else {
+      tabs = [
+        { label: "الخدمات", target: "P1.html" },
+        { label: "اختيار الدور", target: "p2.html" },
+        { label: "العميل", target: "CCC/C3.html" },
+        { label: "المزود", target: "SSS/S1.html" },
+        { label: "الأدمن", target: "AAA/A1.html" }
+      ];
+    }
+    tabs.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = t.label;
+      if (CURRENT === t.target) btn.classList.add("active");
+      btn.addEventListener("click", () => goTo(t.target));
+      bottombar.appendChild(btn);
+    });
+    document.body.appendChild(bottombar);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountMobileBar);
+  } else {
+    mountMobileBar();
+  }
+})();
+</script>
+
+
+<script id="beitna-pwa-register">
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("../sw.js").catch(function () {});
+  });
+}
+</script>
+
+</body>
+</html>
